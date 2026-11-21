@@ -1,4 +1,4 @@
-"use client"
+"use client";
 import Header from "@/components/Header/Header";
 import Mainpage from "@/components/Mainpage/Mainpage";
 import {
@@ -10,9 +10,9 @@ import {
 } from "react";
 
 type MainContextType = {
-  loginStatus: "unregistered" | "logging" | "logged";
+  loginStatus: "unregistered" | "registering" | "logging" | "logged";
   setLoginStatus: Dispatch<
-    SetStateAction<"unregistered" | "logging" | "logged">
+    SetStateAction<"unregistered" | "registering" | "logging" | "logged">
   >;
 };
 
@@ -28,7 +28,7 @@ export function useMainContext() {
 
 export default function Page() {
   const [loginStatus, setLoginStatus] = useState<
-    "unregistered" | "logging" | "logged"
+    "unregistered" | "registering" | "logging" | "logged"
   >("unregistered");
 
   return (

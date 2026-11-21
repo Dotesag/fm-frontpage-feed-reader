@@ -57,6 +57,6 @@
   }
 
   .loginInput {
-    @apply border border-border-subtle w-80 py-2 px-2 rounded-md flex items-center;
+    @apply border border-border-subtle w-full py-2 px-2 rounded-md flex items-center;
   }
 }
