@@ -7,10 +7,11 @@ import ipaddress
 import urllib
 import socket
 from sqlalchemy.ext.asyncio import AsyncSession
+from fastapi.middleware.cors import CORSMiddleware
 
 
 from backend.database import engine, Base, get_db
-from backend.schemas import UserCreate, UserResponse
+from backend.schemas import UserCreate, UserResponse, UserLogin
 from backend.models import User
 from backend.security import hash_password, verify_password
 
@@ -26,6 +27,12 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(lifespan=lifespan)
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:3000"],
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 
 @app.get("/health")
@@ -113,3 +120,34 @@ async def register(
     await db.refresh(new_user)
 
     return new_user
+
+
+@app.post("/login",
+          response_model=UserResponse,
+          status_code=200)
+async def login(
+    user_data: UserLogin,
+    db: AsyncSession = Depends(get_db)
+):
+
+    result = await db.execute(
+        select(User).where(
+            User.username == user_data.username
+        )
+    )
+
+    user = result.scalar_one_or_none()
+    if not user:
+        raise HTTPException(
+            status_code=400,
+            detail="Incorrect username or password"
+        )
+
+    user_password = user.hashed_password
+    if verify_password(user_data.password, user_password):
+        return user
+    else:
+        raise HTTPException(
+            status_code=400,
+            detail="Incorrect username or password"
+        )
