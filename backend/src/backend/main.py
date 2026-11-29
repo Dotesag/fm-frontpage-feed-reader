@@ -1,5 +1,5 @@
 from contextlib import asynccontextmanager
-from fastapi import FastAPI, HTTPException, Depends
+from fastapi import FastAPI, HTTPException, Depends, Response, Cookie
 from sqlalchemy import select
 import feedparser
 import httpx
@@ -13,7 +13,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from backend.database import engine, Base, get_db
 from backend.schemas import UserCreate, UserResponse, UserLogin
 from backend.models import User
-from backend.security import hash_password, verify_password
+from backend.security import hash_password, verify_password, decode_access_token, create_access_token
 
 
 @asynccontextmanager
@@ -124,10 +124,12 @@ async def register(
 
 @app.post("/login",
           response_model=UserResponse,
-          status_code=200)
+          status_code=200
+          )
 async def login(
     user_data: UserLogin,
-    db: AsyncSession = Depends(get_db)
+    response: Response,
+    db: AsyncSession = Depends(get_db),
 ):
 
     result = await db.execute(
@@ -137,17 +139,49 @@ async def login(
     )
 
     user = result.scalar_one_or_none()
-    if not user:
+    if user is None or not verify_password(user_data.password, user.hashed_password):
         raise HTTPException(
             status_code=400,
             detail="Incorrect username or password"
         )
 
-    user_password = user.hashed_password
-    if verify_password(user_data.password, user_password):
-        return user
-    else:
-        raise HTTPException(
-            status_code=400,
-            detail="Incorrect username or password"
-        )
+    token = create_access_token(user.id)
+
+    response.set_cookie(
+        key="access_token",
+        value=token,
+        httponly=True,
+        samesite="lax",
+        secure=False,
+        max_age=60*60
+    )
+
+    return user
+
+
+async def get_current_user(
+    access_token: str | None = Cookie(default=None),
+    db: AsyncSession = Depends(get_db)
+):
+    if access_token is None:
+        raise HTTPException(status_code=401, detail="Not authorized")
+
+    user_id = decode_access_token(access_token)
+    if user_id is None:
+        raise HTTPException(status_code=401, detail="Invalid token")
+
+    user = await db.get(User, user_id)
+    if user is None:
+        raise HTTPException(status_code=401, detail="User not found")
+    return user
+
+
+@app.get("/me")
+async def me(user: User = Depends(get_current_user)):
+    return user
+
+
+@app.post("/logout")
+async def logout(response: Response):
+    response.delete_cookie("access_token")
+    return {"ok": True}

@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { useMainContext } from "../../../../app/page";
 import { useTheme } from "next-themes";
-import React, { useState } from "react";
+import { useState } from "react";
 
 export default function Login() {
   const { theme } = useTheme();
@@ -12,46 +12,59 @@ export default function Login() {
   const [username, setUsername] = useState<string>("");
   const [email, setEmail] = useState<string>("");
   const [password, setPassword] = useState<string>("");
+  const [repeatPassword, setRepeatPassword] = useState<string>("");
 
   async function handleRegistrationSubmit() {
-    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/register`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ username, email, password }),
-    });
+    if (password !== repeatPassword) {
+      setError("The passwords don't match");
+      return;
+    }
 
-    const data = await res.json();
+    try {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/register`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username, email, password }),
+      });
+      const data = await res.json();
 
-    if (res.ok) {
-      setLoginStatus("logged");
-      setError(null);
-    } else {
-      setError(
-        typeof data.detail === "string"
-          ? data.detail
-          : "Incorrect email or password",
-      );
+      if (res.ok) {
+        setLoginStatus("logged");
+        setError(null);
+      } else {
+        setError(
+          typeof data.detail === "string"
+            ? data.detail
+            : "Incorrect email or password",
+        );
+      }
+    } catch {
+      setError("Couldn't connect to server");
     }
   }
 
   async function handleLoginSubmit() {
-    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/login`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ username, password }),
-    });
+    try {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/login`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username, password }),
+      });
 
-    const data = await res.json();
+      const data = await res.json();
 
-    if (res.ok) {
-      setLoginStatus("logged");
-      setError(null);
-    } else {
-      setError(
-        typeof data.detail === "string"
-          ? data.detail
-          : "Incorrect username or password",
-      );
+      if (res.ok) {
+        setLoginStatus("logged");
+        setError(null);
+      } else {
+        setError(
+          typeof data.detail === "string"
+            ? data.detail
+            : "Incorrect username or password",
+        );
+      }
+    } catch {
+      setError("Couldn't connect to server");
     }
   }
 
@@ -80,6 +93,7 @@ export default function Login() {
           onChange={(e) => {
             setUsername(e.target.value);
           }}
+          required
           className="loginInput"
           placeholder="Name"
         />
@@ -89,6 +103,7 @@ export default function Login() {
             onChange={(e) => {
               setEmail(e.target.value);
             }}
+            required
             className="loginInput"
             placeholder="Email"
             type="email"
@@ -100,8 +115,10 @@ export default function Login() {
             onChange={(e) => {
               setPassword(e.target.value);
             }}
+            required
             className="loginInput"
             placeholder="Password"
+            minLength={8}
             type="password"
           />
           {/* {loginMode === "login" && (
@@ -121,6 +138,10 @@ export default function Login() {
             <input
               className="loginInput"
               placeholder="Repeat password"
+              required
+              minLength={8}
+              value={repeatPassword}
+              onChange={(e) => setRepeatPassword(e.target.value)}
               type="password"
             />
             <div
@@ -138,7 +159,7 @@ export default function Login() {
         <div className="w-full flex justify-center text-base text-nowrap">
           {loginMode === "login" ? (
             <p>
-              Don't have an account?{" "}
+              Don&apos;t have an account?{" "}
               <button
                 onClick={(e) => {
                   e.preventDefault();
