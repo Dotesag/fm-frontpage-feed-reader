@@ -32,6 +32,7 @@ app.add_middleware(
     allow_origins=["http://localhost:3000"],
     allow_methods=["*"],
     allow_headers=["*"],
+    allow_credentials=True,
 )
 
 
@@ -75,6 +76,7 @@ def read_item(url: str):
 )
 async def register(
     user_data: UserCreate,
+    response: Response,
     db: AsyncSession = Depends(get_db)
 ):
     result = await db.execute(
@@ -118,6 +120,16 @@ async def register(
     await db.commit()
 
     await db.refresh(new_user)
+
+    token = create_access_token(new_user.id)
+    response.set_cookie(
+        key="access_token",
+        value=token,
+        max_age=60*60,
+        secure=False,
+        samesite="lax",
+        httponly=True
+    )
 
     return new_user
 
@@ -176,7 +188,7 @@ async def get_current_user(
     return user
 
 
-@app.get("/me")
+@app.get("/me", response_model=UserResponse)
 async def me(user: User = Depends(get_current_user)):
     return user
 
