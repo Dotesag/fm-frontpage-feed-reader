@@ -35,6 +35,9 @@ export default function Profile() {
           </div>
         </div>
       )}
+      {!user && (
+          <p className="text-2xl">Loading...</p>
+      )}
       <p
         className={`${error ? "opacity-100" : "opacity-0"} h-6 text-sm pl-2 text-error text-nowrap duration-100`}
       >
