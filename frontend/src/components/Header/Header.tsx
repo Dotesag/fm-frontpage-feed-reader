@@ -5,7 +5,7 @@ export default function Header() {
   const { setLoginStatus, loginStatus, setShowingPage } = useMainContext();
 
   return (
-    <header className="shrink-0 h-14 border-b border-border flex items-center justify-between px-9 gap-10">
+    <header className="shrink-0 h-14 border-b border-border flex items-center justify-between px-9 gap-10 mb-16">
       <div className="flex gap-7">
         <div>
           <h1 className="text-lg font-bold">Frontpage</h1>
