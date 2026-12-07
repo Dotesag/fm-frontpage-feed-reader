@@ -4,9 +4,9 @@ interface ErrorPageProps {
 
 export default function ErrorPage({ error }: ErrorPageProps) {
   return (
-    <div className={`w-full flex flex-col items-center gap-1`}>
+    <div role="alert" className="w-full flex flex-col items-center gap-1">
       <h1 className="text-xl font-semibold">Error has occurred</h1>
-      <p className={`h-6 text-lg text-nowrap`}>{error}</p>
+      <p className="h-6 text-lg text-nowrap">{error}</p>
     </div>
   );
 }

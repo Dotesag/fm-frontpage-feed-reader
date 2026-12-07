@@ -2,10 +2,11 @@ import Image from "next/image";
 import { useMainContext } from "../../../../app/page";
 import { useTheme } from "next-themes";
 import { useState } from "react";
+import { HttpError, login, register } from "@/lib/userLib";
 
 export default function Login() {
   const { theme } = useTheme();
-  const { loginStatus, setLoginStatus } = useMainContext();
+  const { loginStatus, setLoginStatus, setUser } = useMainContext();
   const [loginMode, setLoginMode] = useState<"login" | "register">("login");
   const [error, setError] = useState<string | null>();
 
@@ -20,54 +21,35 @@ export default function Login() {
       return;
     }
 
-    try {
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/register`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ username, email, password }),
-        credentials: "include",
-      });
-      const data = await res.json();
-
-      if (res.ok) {
+    register(username, email, password)
+      .then((user) => {
         setLoginStatus("logged");
+        setUser(user);
         setError(null);
-      } else {
-        setError(
-          typeof data.detail === "string"
-            ? data.detail
-            : "Incorrect email or password",
-        );
-      }
-    } catch {
-      setError("Couldn't connect to server");
-    }
+      })
+      .catch((error) => {
+        if (error instanceof HttpError) {
+          setError(error.message);
+        } else {
+          setError("Couldn't connect to server");
+        }
+      });
   }
 
   async function handleLoginSubmit() {
-    try {
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/login`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ username, password }),
-        credentials: "include",
-      });
-
-      const data = await res.json();
-
-      if (res.ok) {
+    login(username, password)
+      .then((user) => {
         setLoginStatus("logged");
+        setUser(user);
         setError(null);
-      } else {
-        setError(
-          typeof data.detail === "string"
-            ? data.detail
-            : "Incorrect username or password",
-        );
-      }
-    } catch {
-      setError("Couldn't connect to server");
-    }
+      })
+      .catch((error) => {
+        if (error instanceof HttpError) {
+          setError(error.message);
+        } else {
+          setError("Couldn't connect to server");
+        }
+      });
   }
 
   return (
@@ -82,6 +64,7 @@ export default function Login() {
       <form
         onSubmit={(e) => {
           e.preventDefault();
+          setError(null);
           if (loginMode === "register") {
             handleRegistrationSubmit();
           } else if (loginMode === "login") {

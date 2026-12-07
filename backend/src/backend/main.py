@@ -90,7 +90,7 @@ async def register(
     if is_email_existing:
         raise HTTPException(
             status_code=400,
-            detail="Email already registered"
+            detail="Email already taken"
         )
 
     result = await db.execute(
