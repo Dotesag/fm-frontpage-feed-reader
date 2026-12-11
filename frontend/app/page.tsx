@@ -23,7 +23,7 @@ type MainContextType = {
   setError: Dispatch<string | null>;
 };
 
-type Pages = "defaultPage" | "profilePage" | "loadingPage" | "errorPage";
+type Pages = "defaultPage" | "profilePage" | "loadingPage" | "errorPage" | "feedPage";
 type LoginStatus =
   | "unregistered"
   | "registering"
