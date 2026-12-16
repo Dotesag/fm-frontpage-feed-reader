@@ -1,14 +1,12 @@
 from backend.routers.dependencies import get_current_user
 from fastapi import HTTPException, APIRouter
-import feedparser
-import httpx
 import ipaddress
 import urllib
 import socket
-from sqlalchemy import select
+from sqlalchemy import select, delete
 from sqlalchemy.ext.asyncio import AsyncSession
 from backend.database import get_db
-from backend.models import Feed, User
+from backend.models import Category, Feed, User
 from fastapi import Depends
 from backend.schemas import FeedCreate, FeedResponse
 
@@ -31,33 +29,54 @@ def isFeedUrlSafe(url: str) -> bool:
         return False
 
 
-@router.post("/preview")
-def read_item(url: str):
-    if not isFeedUrlSafe(url=url):
-        raise HTTPException(status_code=400)
-
-    feedResponse = httpx.get(url=url, timeout=7)
-    feedResponse.raise_for_status()
-
-    feedJson = feedparser.parse(feedResponse.content)
-    return feedJson
-
-
 @router.post("/create", response_model=FeedCreate)
 async def create_feed(feed_data: FeedCreate, db: AsyncSession = Depends(get_db), user: User = Depends(get_current_user)):
-    result = await db.execute(
+    is_name_exist = await db.execute(
         select(Feed).where(
             Feed.user_id == user.id,
             Feed.name == feed_data.name
         )
-    )
-
-    is_name_exist = result.scalar_one_or_none()
+    ).scalar_one_or_none()
 
     if is_name_exist:
         raise HTTPException(
             status_code=400,
-            detail="Feed already exists"
+            detail="Feed with this name already exists"
+        )
+
+    is_url_exist = await db.execute(
+        select(Feed).where(
+            Feed.user_id == user.id,
+            Feed.url == feed_data.url
+        )
+    ).scalar_one_or_none()
+
+    if is_url_exist:
+        raise HTTPException(
+            status_code=400,
+            detail="Feed with this url already exists"
+        )
+
+    if feed_data.category_id is not None:
+        result = await db.execute(
+            select(Category).where(
+                Category.user_id == user.id,
+                Category.id == feed_data.category_id
+            )
+        )
+
+        is_category_exist = result.scalar_one_or_none()
+
+        if not is_category_exist:
+            raise HTTPException(
+                status_code=404,
+                detail="Unknown Category"
+            )
+
+    if not isFeedUrlSafe(feed_data.url):
+        raise HTTPException(
+            status_code=400,
+            detail="Bad url"
         )
 
     new_feed = Feed(
@@ -67,12 +86,52 @@ async def create_feed(feed_data: FeedCreate, db: AsyncSession = Depends(get_db),
         url=feed_data.url
     )
 
+    db.add(new_feed)
 
-@router.get("/get")
-async def get_feeds():
-    pass
+    await db.commit()
+
+    await db.refresh(new_feed)
+
+    return new_feed
+
+
+@router.get("/get", response_model=list[FeedResponse])
+async def get_feeds(db: AsyncSession = Depends(get_db), user: User = Depends(get_current_user)):
+    result = await db.execute(
+        select(Feed).where(
+            Feed.user_id == user.id
+        )
+    )
+
+    feeds = result.scalars().all()
+
+    return feeds
 
 
 @router.delete("/delete")
-async def delete_feed():
-    pass
+async def delete_feed(feed_id: int, db: AsyncSession = Depends(get_db), user: User = Depends(get_current_user)):
+    result = await db.execute(
+        select(Feed).where(
+            Feed.user_id == user.id,
+            Feed.id == feed_id
+        )
+    )
+
+    is_feed_exist = result.scalar_one_or_none()
+
+    if not is_feed_exist:
+        raise HTTPException(
+            status_code=404,
+            detail="Feed not found"
+        )
+
+    await db.execute(
+        delete(Feed).where(
+            Feed.user_id == user.id,
+            Feed.id == feed_id
+        )
+    )
+
+    await db.commit()
+
+    return {"ok": True}
