@@ -1,19 +1,5 @@
 import { User } from "@/types/user";
-
-const API_URL = process.env.NEXT_PUBLIC_API_URL;
-if (!API_URL) {
-  throw new Error("Error during env request");
-}
-
-export class HttpError extends Error {
-  constructor(
-    public status: number,
-    message?: string,
-  ) {
-    super(message ?? `HTTP error: ${status}`);
-    this.name = "HttpError";
-  }
-}
+import { API_URL, HttpError, validateResult } from "./common";
 
 type APIUser = {
   id: number;
@@ -64,49 +50,35 @@ export async function register(
   username: string,
   email: string,
   password: string,
-) {
-  const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/register`, {
+): Promise<User> {
+  const res = await fetch(`${API_URL}/register`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ username, email, password }),
     credentials: "include",
   });
 
-  const data = await res.json();
-
-  if (!res.ok) {
-    let message = "Registration failed. Please check your details";
-    if (res.status >= 500) {
-      message = "Server is not available. Try again later";
-    } else if (res.status !== 422 && typeof data.detail === "string") {
-      message = data.detail;
-    }
-    throw new HttpError(res.status, message);
-  }
+  const data = await validateResult<APIUser>(
+    res,
+    "Registration failed. Please check your details",
+  );
 
   const user = APIUserToUser(data);
   return user;
 }
 
-export async function login(username: string, password: string) {
-  const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/login`, {
+export async function login(username: string, password: string): Promise<User> {
+  const res = await fetch(`${API_URL}/login`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ username, password }),
     credentials: "include",
   });
 
-  const data = await res.json();
-
-  if (!res.ok) {
-    let message: string = "Login failed. Please check your details";
-    if (res.status >= 500) {
-      message = "Server is not available. Try again later";
-    } else if (res.status !== 422 && typeof data.detail === "string") {
-      message = data.detail;
-    }
-    throw new HttpError(res.status, message);
-  }
+  const data = await validateResult<APIUser>(
+    res,
+    "Login failed. Please check your details",
+  );
 
   const user = APIUserToUser(data);
   return user;

@@ -56,7 +56,7 @@ async def get_categories(db: AsyncSession = Depends(get_db), user: User = Depend
     return user_categories
 
 
-@router.delete("/delete")
+@router.delete("/delete/{category_id}")
 async def delete_category(category_id: int, db: AsyncSession = Depends(get_db), user: User = Depends(get_current_user)):
     result = await db.execute(
         select(Category).where(
