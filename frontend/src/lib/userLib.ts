@@ -17,7 +17,7 @@ function APIUserToUser(apiUser: APIUser): User {
 }
 
 export async function getUser(): Promise<User> {
-  const res = await fetch(`${API_URL}/me`, {
+  const res = await fetch(`${API_URL}/auth/me`, {
     method: "GET",
     credentials: "include",
   });
@@ -32,7 +32,7 @@ export async function getUser(): Promise<User> {
 }
 
 export async function logout() {
-  const res = await fetch(`${API_URL}/logout`, {
+  const res = await fetch(`${API_URL}/auth/logout`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     credentials: "include",
@@ -51,7 +51,7 @@ export async function register(
   email: string,
   password: string,
 ): Promise<User> {
-  const res = await fetch(`${API_URL}/register`, {
+  const res = await fetch(`${API_URL}/auth/register`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ username, email, password }),
@@ -68,7 +68,7 @@ export async function register(
 }
 
 export async function login(username: string, password: string): Promise<User> {
-  const res = await fetch(`${API_URL}/login`, {
+  const res = await fetch(`${API_URL}/auth/login`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ username, password }),

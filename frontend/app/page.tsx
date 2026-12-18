@@ -10,7 +10,8 @@ import {
   useState,
 } from "react";
 import type { User } from "@/types/user";
-import { getUser, HttpError } from "@/lib/userLib";
+import { getUser } from "@/lib/userLib";
+import { HttpError } from "@/lib/common";
 
 type MainContextType = {
   loginStatus: LoginStatus;
