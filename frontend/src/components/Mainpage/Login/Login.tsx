@@ -2,7 +2,8 @@ import Image from "next/image";
 import { useMainContext } from "../../../../app/page";
 import { useTheme } from "next-themes";
 import { useState } from "react";
-import { HttpError, login, register } from "@/lib/userLib";
+import {  login, register } from "@/lib/userLib";
+import { HttpError } from "@/lib/common";
 
 export default function Login() {
   const { theme } = useTheme();
