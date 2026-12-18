@@ -108,7 +108,7 @@ async def get_feeds(db: AsyncSession = Depends(get_db), user: User = Depends(get
     return feeds
 
 
-@router.delete("/delete")
+@router.delete("/delete/{feed_id}")
 async def delete_feed(feed_id: int, db: AsyncSession = Depends(get_db), user: User = Depends(get_current_user)):
     result = await db.execute(
         select(Feed).where(
