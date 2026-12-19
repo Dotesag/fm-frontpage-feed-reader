@@ -5,7 +5,7 @@ export default function Profile() {
   const { user, setUser, setShowingPage, setLoginStatus } = useMainContext();
 
   return (
-    <section className="w-full">
+    <section className="w-full pt-16">
       {user && (
         <div className="flex flex-col items-center gap-4">
           <div className="flex gap-10 justify-center w-full">

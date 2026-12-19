@@ -1,5 +1,11 @@
-import { useMainContext } from "../../../app/page";
+import { Pages, useMainContext } from "../../../app/page";
 import ThemeSwitcher from "./ThemeSwitcher/ThemeSwitcher";
+
+const buttons: { name: string; page: Pages }[] = [
+  { name: "Feed", page: "feedPage" },
+  { name: "Digest", page: "digestPage" },
+  { name: "Discover", page: "discoverPage" },
+];
 
 export default function Header() {
   const { setLoginStatus, loginStatus, setShowingPage } = useMainContext();
@@ -11,12 +17,15 @@ export default function Header() {
           <h1 className="text-lg font-bold">Frontpage</h1>
         </div>
         <div className="flex gap-4 font-semibold">
-          <button>Feed</button>
-          <button>Digest</button>
-          <button>Discover</button>
+          {buttons.map((button, i) => (
+            <button key={i} onClick={() => setShowingPage(button.page)}>
+              {button.name}
+            </button>
+          ))}
         </div>
       </div>
       <div className="flex gap-4">
+        <button className="h-8 w-8 flex items-center justify-center rounded-sm border border-border">+</button>
         <ThemeSwitcher />
         {loginStatus !== "checking" && (
           <button

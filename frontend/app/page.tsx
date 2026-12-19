@@ -24,8 +24,15 @@ type MainContextType = {
   setError: Dispatch<string | null>;
 };
 
-type Pages = "defaultPage" | "profilePage" | "loadingPage" | "errorPage" | "feedPage";
-type LoginStatus =
+export type Pages =
+  | "defaultPage"
+  | "profilePage"
+  | "loadingPage"
+  | "errorPage"
+  | "feedPage"
+  | "digestPage"
+  | "discoverPage";
+export type LoginStatus =
   | "unregistered"
   | "registering"
   | "logging"
