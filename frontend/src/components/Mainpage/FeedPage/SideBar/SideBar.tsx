@@ -1,5 +1,5 @@
 import { Feed } from "@/types/feed";
-
+import { useFeedContext } from "../FeedPage";
 
 export default function SideBar() {
   return (

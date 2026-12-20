@@ -27,3 +27,20 @@ export function mapApiFeedPage(apiFeedPage: APIFeedPageType): FeedPageType {
   };
   return feedPage;
 }
+
+export async function getFeedPage(): Promise<FeedPageType> {
+  const res = await fetch(`${API_URL}/feed-page/get`, {
+    method: "GET",
+    headers: { "Content-Type": "application/json" },
+    credentials: "include",
+  });
+
+  const data = await validateResult<APIFeedPageType>(
+    res,
+    "Could not load Feeds or Categories",
+  );
+
+  const feedPage = mapApiFeedPage(data);
+
+  return feedPage;
+}

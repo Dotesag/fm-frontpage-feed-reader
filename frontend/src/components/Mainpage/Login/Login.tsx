@@ -48,7 +48,7 @@ export default function Login() {
         if (error instanceof HttpError) {
           setError(error.message);
         } else {
-          setError("Couldn't connect to server");
+          setError("Could not connect to server");
         }
       });
   }
