@@ -1,19 +1,12 @@
-import { Feed } from "@/types/feed";
+import { APIFeed, Feed } from "@/types/feed";
 import { HttpError, API_URL, validateResult } from "./common";
 
-type APIFeed = {
-  id: number;
-  name: string;
-  url: string;
-  categoryId: string;
-};
-
-function APIFeedToFeed(apiFeed: APIFeed): Feed {
+export function mapApiFeed(apiFeed: APIFeed): Feed {
   const feed: Feed = {
     id: apiFeed.id,
     name: apiFeed.name,
     url: apiFeed.url,
-    categoryId: apiFeed.categoryId,
+    categoryId: apiFeed.category_id,
   };
   return feed;
 }
@@ -30,12 +23,12 @@ export async function createFeed(
     credentials: "include",
   });
 
-  const data = await validateResult<Feed>(
+  const data = await validateResult<APIFeed>(
     res,
     "Could not create feed. Please check your details",
   );
 
-  const feed = APIFeedToFeed(data);
+  const feed = mapApiFeed(data);
 
   return feed;
 }
@@ -47,9 +40,9 @@ export async function getFeeds(): Promise<Feed[]> {
     credentials: "include",
   });
 
-  const data = await validateResult<Feed[]>(res, "Could not load feeds");
+  const data = await validateResult<APIFeed[]>(res, "Could not load feeds");
 
-  const feeds = data.map(APIFeedToFeed);
+  const feeds = data.map(mapApiFeed);
 
   return feeds;
 }

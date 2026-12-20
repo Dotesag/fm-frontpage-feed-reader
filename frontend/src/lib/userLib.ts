@@ -1,13 +1,7 @@
-import { User } from "@/types/user";
+import { APIUser, User } from "@/types/user";
 import { API_URL, HttpError, validateResult } from "./common";
 
-type APIUser = {
-  id: number;
-  username: string;
-  email: string;
-};
-
-function APIUserToUser(apiUser: APIUser): User {
+function mapApiUser(apiUser: APIUser): User {
   const user: User = {
     id: apiUser.id,
     username: apiUser.username,
@@ -27,7 +21,7 @@ export async function getUser(): Promise<User> {
   }
 
   const data: APIUser = await res.json();
-  const user = APIUserToUser(data);
+  const user = mapApiUser(data);
   return user;
 }
 
@@ -63,7 +57,7 @@ export async function register(
     "Registration failed. Please check your details",
   );
 
-  const user = APIUserToUser(data);
+  const user = mapApiUser(data);
   return user;
 }
 
@@ -80,6 +74,6 @@ export async function login(username: string, password: string): Promise<User> {
     "Login failed. Please check your details",
   );
 
-  const user = APIUserToUser(data);
+  const user = mapApiUser(data);
   return user;
 }

@@ -1,14 +1,7 @@
 import { API_URL, HttpError, validateResult } from "./common";
-import { Category } from "@/types/category";
+import { APICategory, Category } from "@/types/category";
 
-type APICategory = {
-  id: number;
-  name: string;
-  color: string;
-  position: number;
-};
-
-function APICategoryToCategory(apiCategory: APICategory): Category {
+export function mapApiCategory(apiCategory: APICategory): Category {
   const category: Category = {
     id: apiCategory.id,
     name: apiCategory.name,
@@ -35,7 +28,7 @@ export async function createCategory(
     "Could not create category. Please check your details",
   );
 
-  const category = APICategoryToCategory(data);
+  const category = mapApiCategory(data);
 
   return category;
 }
@@ -51,7 +44,7 @@ export async function getCategories(): Promise<Category[]> {
     res,
     "Could not load categories",
   );
-  const categories = data.map(APICategoryToCategory);
+  const categories = data.map(mapApiCategory);
 
   return categories;
 }
