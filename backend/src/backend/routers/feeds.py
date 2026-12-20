@@ -31,12 +31,13 @@ def isFeedUrlSafe(url: str) -> bool:
 
 @router.post("/create", response_model=FeedCreate)
 async def create_feed(feed_data: FeedCreate, db: AsyncSession = Depends(get_db), user: User = Depends(get_current_user)):
-    is_name_exist = await db.execute(
+    result = await db.execute(
         select(Feed).where(
             Feed.user_id == user.id,
             Feed.name == feed_data.name
         )
-    ).scalar_one_or_none()
+    )
+    is_name_exist = result.scalar_one_or_none()
 
     if is_name_exist:
         raise HTTPException(
@@ -44,12 +45,13 @@ async def create_feed(feed_data: FeedCreate, db: AsyncSession = Depends(get_db),
             detail="Feed with this name already exists"
         )
 
-    is_url_exist = await db.execute(
+    result = await db.execute(
         select(Feed).where(
             Feed.user_id == user.id,
             Feed.url == feed_data.url
         )
-    ).scalar_one_or_none()
+    )
+    is_url_exist = result.scalar_one_or_none()
 
     if is_url_exist:
         raise HTTPException(

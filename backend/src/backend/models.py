@@ -1,5 +1,5 @@
 from sqlalchemy import String, DateTime, func, ForeignKey, UniqueConstraint
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 from datetime import datetime
 
 from backend.database import Base
@@ -33,6 +33,8 @@ class Feed(Base):
         DateTime(timezone=True), server_default=func.now()
     )
 
+    category: Mapped["Category | None"] = relationship(back_populates="feeds")
+
 
 class Category(Base):
     __tablename__ = "categories"
@@ -47,3 +49,5 @@ class Category(Base):
     name: Mapped[str] = mapped_column(String(64))
     color: Mapped[str] = mapped_column(String(7))
     position: Mapped[int] = mapped_column(default=0)
+
+    feeds: Mapped[list["Feed"]] = relationship(back_populates="category")

@@ -32,6 +32,7 @@ export type Pages =
   | "feedPage"
   | "digestPage"
   | "discoverPage";
+
 export type LoginStatus =
   | "unregistered"
   | "registering"
