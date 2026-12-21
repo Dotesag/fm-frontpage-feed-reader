@@ -1,6 +1,7 @@
 import { Feed } from "@/types/feed";
 import { useFeedContext } from "../FeedPage";
 import { useEffect, useState } from "react";
+import "./sidebar.css"
 
 export default function SideBar() {
   const { info, loadStatus } = useFeedContext();
@@ -13,7 +14,7 @@ export default function SideBar() {
 
   return (
     <div>
-      <div className="bg-bg-secondary h-full w-80 p-5">
+      <div className="bg-bg-secondary h-full w-80 p-5 border-r border-border">
         {loadStatus === "success" && (
           <div className="flex flex-col gap-5">
             <div className="flex flex-col">
@@ -23,10 +24,58 @@ export default function SideBar() {
               </div>
               {/* <p>Saved</p> */}
             </div>
+            <hr className="border-border-subtle mt-3" />
             <div>
-              <h3 className="text-sm text-text-secondary tracking-wide">
+              <h3 className="text-sm text-text-secondary tracking-wide pb-2">
                 CATEGORIES
               </h3>
+              <ul>
+                {info.categories.map((category) => {
+                  return (
+                    <li key={category.id} className="category">
+                      <div className="category-head">
+                        <div className="category-name">
+                          <div
+                            className="category-color"
+                            style={{
+                              backgroundColor: category.color,
+                            }}
+                          ></div>
+                          <h4>{category.name}</h4>
+                        </div>
+                        <p>{category.feeds.length}</p>
+                      </div>
+                      <ul>
+                        {category.feeds.map((feed) => {
+                          return (
+                            <li key={feed.id} className="feed">
+                              <p>{feed.name}</p>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    </li>
+                  );
+                })}
+                <li className="category">
+                  <div className="category-head">
+                    <div className="category-name">
+                      <div className="category-color bg-text-secondary"></div>
+                      <h4>Uncategorized</h4>
+                    </div>
+                    <p>{info.uncategorized.length}</p>
+                  </div>
+                  <ul>
+                    {info.uncategorized.map((feed) => {
+                      return (
+                        <li key={feed.id} className="pl-8">
+                          <p>{feed.name}</p>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </li>
+              </ul>
             </div>
           </div>
         )}

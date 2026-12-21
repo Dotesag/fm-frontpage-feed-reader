@@ -56,7 +56,7 @@ export default function Login() {
   return (
     <section
       className={`border-l relative bg-bg-secondary h-full border-border duration-400 flex gap-10 flex-col items-center py-28 overflow-hidden 
-        ${loginStatus === "logging" || loginStatus === "registering" ? "w-180 opacity-100" : "w-0 invisible opacity-0"}`}
+        ${loginStatus === "logging" || loginStatus === "registering" ? "w-content opacity-100" : "w-0 invisible opacity-0"}`}
     >
       <div className="flex text-2xl w-full max-w-80 justify-center px-10">
         <h2>{loginMode === "login" ? "Login" : "Register"}</h2>

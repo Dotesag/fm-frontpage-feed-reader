@@ -1,0 +1,22 @@
+@reference "../../../../../app/globals.css";
+
+@layer base {
+  .category-head {
+    @apply flex items-center mb-2 justify-between;
+  }
+
+  .category-color {
+    @apply w-2 h-2 rounded-full;
+  }
+
+  .category-name {
+    @apply flex justify-between items-center gap-2;
+  }
+
+  .category p {
+    @apply text-text-secondary mb-2;
+  }
+  .feed {
+    @apply flex justify-between ml-8;
+  }
+}

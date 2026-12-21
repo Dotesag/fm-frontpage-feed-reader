@@ -51,16 +51,18 @@
   --radius-xl: 1rem;
   --radius-full: 9999rem;
 }
+
 @layer base {
   button {
     @apply cursor-pointer;
   }
 
   .button-colored {
-    @apply bg-bg-tertiary px-2 py-1.5 rounded-md
+    @apply bg-bg-tertiary px-2 py-1.5 rounded-md;
   }
 
   .loginInput {
     @apply border border-border-subtle w-full py-2 px-2 rounded-md flex items-center;
   }
+
 }

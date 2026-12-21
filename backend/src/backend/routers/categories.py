@@ -1,3 +1,6 @@
+import re
+from turtle import color
+
 from fastapi import APIRouter
 from backend.schemas import CategoryResponse, CategoryCreate
 from sqlalchemy import select, delete
@@ -10,8 +13,19 @@ from backend.routers.dependencies import get_current_user
 router = APIRouter(prefix="/categories", tags=["categories"])
 
 
+def is_color(color: str) -> bool:
+    hex_color = re.compile(r"#[0-9a-fA-F]{6}")
+    return hex_color.fullmatch(color) is not None
+
+
 @router.post("/create", response_model=CategoryResponse)
 async def create_category(category_data: CategoryCreate, db: AsyncSession = Depends(get_db), user: User = Depends(get_current_user)):
+    if not is_color(category_data.color):
+        raise HTTPException(
+            status_code=400,
+            detail="Incorrect color"
+        )
+
     result = await db.execute(
         select(Category).where(
             Category.name == category_data.name,
