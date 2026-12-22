@@ -1,4 +1,4 @@
-from sqlalchemy import String, DateTime, func, ForeignKey, UniqueConstraint
+from sqlalchemy import Boolean, String, DateTime, Text, func, ForeignKey, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from datetime import datetime
 
@@ -16,24 +16,10 @@ class User(Base):
         DateTime(timezone=True), server_default=func.now()
     )
 
-
-class Feed(Base):
-    __tablename__ = "feeds"
-
-    id: Mapped[int] = mapped_column(primary_key=True)
-    name: Mapped[str] = mapped_column(String(256))
-    url: Mapped[str] = mapped_column(String(512))
-    category_id: Mapped[int | None] = mapped_column(
-        ForeignKey("categories.id", ondelete="SET NULL"), nullable=True
-    )
-    user_id: Mapped[int] = mapped_column(
-        ForeignKey("users.id", ondelete="CASCADE")
-    )
-    created_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), server_default=func.now()
-    )
-
-    category: Mapped["Category | None"] = relationship(back_populates="feeds")
+    categories: Mapped[list["Category"]] = relationship(
+        back_populates="user", cascade="all, delete-orphan", passive_deletes=True)
+    feeds: Mapped[list["Feed"]] = relationship(
+        back_populates="user", cascade="all, delete-orphan", passive_deletes=True)
 
 
 class Category(Base):
@@ -50,4 +36,87 @@ class Category(Base):
     color: Mapped[str] = mapped_column(String(7))
     position: Mapped[int] = mapped_column(default=0)
 
-    feeds: Mapped[list["Feed"]] = relationship(back_populates="category")
+    user: Mapped["User"] = relationship(
+        back_populates="categories",  passive_deletes=True)
+    feeds: Mapped[list["Feed"]] = relationship(
+        back_populates="category", passive_deletes=True)
+
+
+class Feed(Base):
+    __tablename__ = "feeds"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    name: Mapped[str] = mapped_column(String(256))
+    url: Mapped[str] = mapped_column(String())
+    category_id: Mapped[int | None] = mapped_column(
+        ForeignKey("categories.id", ondelete="SET NULL"), nullable=True
+    )
+    user_id: Mapped[int] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE")
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+
+    user: Mapped["User"] = relationship(back_populates="feeds")
+    category: Mapped["Category | None"] = relationship(
+        back_populates="feeds", passive_deletes=True)
+    posts: Mapped[list["Post"]] = relationship(
+        back_populates="feed", cascade="all, delete-orphan", passive_deletes=True)
+
+
+class Post(Base):
+    __tablename__ = "posts"
+    __table_args__ = (
+        UniqueConstraint("feed_id", "link", name="uq_posts_link_feed_id"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    feed_id: Mapped[int] = mapped_column(
+        ForeignKey("feeds.id", ondelete="CASCADE")
+    )
+
+    read: Mapped[bool] = mapped_column(
+        Boolean(), default=False, server_default="false"
+    )
+    is_saved: Mapped[bool] = mapped_column(
+        Boolean(), default=False, server_default="false"
+    )
+
+    author: Mapped[str | None] = mapped_column(String(), nullable=True)
+    title: Mapped[str] = mapped_column(String())
+    link: Mapped[str] = mapped_column(String())
+    description: Mapped[str | None] = mapped_column(Text(), nullable=True)
+    comments_link: Mapped[str | None] = mapped_column(String(), nullable=True)
+
+    guid: Mapped[str | None] = mapped_column(String(), nullable=True)
+
+    enclosure_type: Mapped[str | None] = mapped_column(String(), nullable=True)
+    enclosure_link: Mapped[str | None] = mapped_column(String(), nullable=True)
+
+    published_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    source_link: Mapped[str | None] = mapped_column(String(), nullable=True)
+
+    feed: Mapped["Feed"] = relationship(
+        back_populates="posts", passive_deletes=True)
+    post_categories: Mapped[list["PostCategory"]
+                            ] = relationship(back_populates="post", cascade="all, delete-orphan", passive_deletes=True)
+
+
+class PostCategory(Base):
+    __tablename__ = "post_categories"
+    __table_args__ = (
+        UniqueConstraint("post_id", "name",
+                         name="uq_post_categories_name_post_id"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    post_id: Mapped[int] = mapped_column(
+        ForeignKey("posts.id", ondelete="CASCADE")
+    )
+    name: Mapped[str] = mapped_column(String())
+
+    post: Mapped["Post"] = relationship(
+        back_populates="post_categories", passive_deletes=True)

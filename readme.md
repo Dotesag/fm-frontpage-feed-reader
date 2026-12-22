@@ -4,7 +4,7 @@
 
 ```bash
 cd ./backend
-uv run fastapi dev ./src/backend/main.py
+uv run fastapi dev
 ```
 
 ### Frontend launch

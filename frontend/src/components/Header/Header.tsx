@@ -16,16 +16,20 @@ export default function Header() {
         <div>
           <h1 className="text-lg font-bold">Frontpage</h1>
         </div>
-        <div className="flex gap-4 font-semibold">
-          {buttons.map((button, i) => (
-            <button key={i} onClick={() => setShowingPage(button.page)}>
-              {button.name}
-            </button>
-          ))}
-        </div>
+        {loginStatus === "logged" && (
+          <div className="flex gap-4 font-semibold">
+            {buttons.map((button, i) => (
+              <button key={i} onClick={() => setShowingPage(button.page)}>
+                {button.name}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
       <div className="flex gap-4">
-        <button className="h-8 w-8 flex items-center justify-center rounded-sm border border-border">+</button>
+        <button className="h-8 w-8 flex items-center justify-center rounded-sm border border-border">
+          +
+        </button>
         <ThemeSwitcher />
         {loginStatus !== "checking" && (
           <button

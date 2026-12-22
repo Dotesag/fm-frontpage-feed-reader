@@ -1,5 +1,6 @@
 from pydantic import BaseModel, Field, EmailStr
 
+
 class UserCreate(BaseModel):
     username: str = Field(min_length=3, max_length=32)
     email: EmailStr
@@ -24,7 +25,7 @@ class UserResponse(BaseModel):
 class FeedResponse(BaseModel):
     id: int
     name: str = Field(max_length=256)
-    url: str = Field(max_length=512)
+    url: str
     category_id: int | None
 
     model_config = {
@@ -34,7 +35,7 @@ class FeedResponse(BaseModel):
 
 class FeedCreate(BaseModel):
     name: str = Field(max_length=256)
-    url: str = Field(max_length=512)
+    url: str
     category_id: int | None = None
 
 
@@ -62,3 +63,5 @@ class CategoryCreate(BaseModel):
     name: str = Field(max_length=64)
     color: str = Field(min_length=7, max_length=7)
     position: int
+
+# class postCreate(BaseModel)
