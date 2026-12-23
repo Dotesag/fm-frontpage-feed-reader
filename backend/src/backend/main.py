@@ -1,13 +1,13 @@
 from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from backend.database import engine
-
 from backend.routers.auth import router as auth_router
 from backend.routers.categories import router as categories_router
-from backend.routers.feeds import router as feeds_router
 from backend.routers.feed_page import router as feed_page_router
+from backend.routers.feeds import router as feeds_router
 
 
 @asynccontextmanager

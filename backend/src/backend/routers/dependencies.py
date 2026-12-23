@@ -1,4 +1,4 @@
-from fastapi import HTTPException, Depends, Cookie
+from fastapi import Cookie, Depends, HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.database import get_db

@@ -1,5 +1,6 @@
-from backend.schemas.feeds import FeedResponse
 from pydantic import BaseModel, Field
+
+from backend.schemas.feeds import FeedResponse
 
 
 class CategoryCreate(BaseModel):

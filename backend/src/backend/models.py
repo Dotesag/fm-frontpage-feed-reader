@@ -1,14 +1,15 @@
+from datetime import datetime
+
 from sqlalchemy import (
     Boolean,
-    String,
     DateTime,
-    Text,
-    func,
     ForeignKey,
+    String,
+    Text,
     UniqueConstraint,
+    func,
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
-from datetime import datetime
 
 from backend.database import Base
 
@@ -24,10 +25,10 @@ class User(Base):
         DateTime(timezone=True), server_default=func.now()
     )
 
-    categories: Mapped[list["Category"]] = relationship(
+    categories: Mapped[list[Category]] = relationship(
         back_populates="user", cascade="all, delete-orphan", passive_deletes=True
     )
-    feeds: Mapped[list["Feed"]] = relationship(
+    feeds: Mapped[list[Feed]] = relationship(
         back_populates="user", cascade="all, delete-orphan", passive_deletes=True
     )
 
@@ -44,10 +45,8 @@ class Category(Base):
     color: Mapped[str] = mapped_column(String(7))
     position: Mapped[int] = mapped_column(default=0)
 
-    user: Mapped["User"] = relationship(
-        back_populates="categories", passive_deletes=True
-    )
-    feeds: Mapped[list["Feed"]] = relationship(
+    user: Mapped[User] = relationship(back_populates="categories", passive_deletes=True)
+    feeds: Mapped[list[Feed]] = relationship(
         back_populates="category", passive_deletes=True
     )
 
@@ -71,11 +70,11 @@ class Feed(Base):
         DateTime(timezone=True), server_default=func.now()
     )
 
-    user: Mapped["User"] = relationship(back_populates="feeds")
-    category: Mapped["Category | None"] = relationship(
+    user: Mapped[User] = relationship(back_populates="feeds")
+    category: Mapped[Category | None] = relationship(
         back_populates="feeds", passive_deletes=True
     )
-    posts: Mapped[list["Post"]] = relationship(
+    posts: Mapped[list[Post]] = relationship(
         back_populates="feed", cascade="all, delete-orphan", passive_deletes=True
     )
 
@@ -116,8 +115,8 @@ class Post(Base):
         DateTime(timezone=True), server_default=func.now()
     )
 
-    feed: Mapped["Feed"] = relationship(back_populates="posts", passive_deletes=True)
-    post_categories: Mapped[list["PostCategory"]] = relationship(
+    feed: Mapped[Feed] = relationship(back_populates="posts", passive_deletes=True)
+    post_categories: Mapped[list[PostCategory]] = relationship(
         back_populates="post", cascade="all, delete-orphan", passive_deletes=True
     )
 
@@ -132,6 +131,6 @@ class PostCategory(Base):
     post_id: Mapped[int] = mapped_column(ForeignKey("posts.id", ondelete="CASCADE"))
     name: Mapped[str] = mapped_column(String())
 
-    post: Mapped["Post"] = relationship(
+    post: Mapped[Post] = relationship(
         back_populates="post_categories", passive_deletes=True
     )

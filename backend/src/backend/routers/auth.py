@@ -1,13 +1,12 @@
-from fastapi import HTTPException, Depends, Response, APIRouter
+from fastapi import APIRouter, Depends, HTTPException, Response
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.database import get_db
-from backend.schemas import UserCreate, UserResponse, UserLogin
 from backend.models import User
-from backend.security import hash_password, verify_password, create_access_token
-
 from backend.routers.dependencies import get_current_user
+from backend.schemas import UserCreate, UserLogin, UserResponse
+from backend.security import create_access_token, hash_password, verify_password
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 

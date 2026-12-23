@@ -1,14 +1,13 @@
 import re
-from turtle import color
 
-from fastapi import APIRouter
-from backend.schemas import CategoryResponse, CategoryCreate
-from sqlalchemy import select, delete
+from fastapi import APIRouter, Depends, HTTPException
+from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
-from fastapi import HTTPException, Depends
+
 from backend.database import get_db
 from backend.models import Category, User
 from backend.routers.dependencies import get_current_user
+from backend.schemas import CategoryCreate, CategoryResponse
 
 router = APIRouter(prefix="/categories", tags=["categories"])
 

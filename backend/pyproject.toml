@@ -36,3 +36,6 @@ build-backend = "uv_build"
 dev = [
     "ruff>=0.17.8",
 ]
+
+[tool.ruff.lint]
+ignore = ["B008"]
