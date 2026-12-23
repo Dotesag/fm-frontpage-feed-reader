@@ -1,4 +1,4 @@
-from fastapi import HTTPException, Depends,  Cookie
+from fastapi import HTTPException, Depends, Cookie
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.database import get_db
@@ -7,8 +7,7 @@ from backend.security import decode_access_token
 
 
 async def get_current_user(
-    access_token: str | None = Cookie(default=None),
-    db: AsyncSession = Depends(get_db)
+    access_token: str | None = Cookie(default=None), db: AsyncSession = Depends(get_db)
 ):
     if access_token is None:
         raise HTTPException(status_code=401, detail="Not authorized")

@@ -19,33 +19,30 @@ def is_color(color: str) -> bool:
 
 
 @router.post("/create", response_model=CategoryResponse)
-async def create_category(category_data: CategoryCreate, db: AsyncSession = Depends(get_db), user: User = Depends(get_current_user)):
+async def create_category(
+    category_data: CategoryCreate,
+    db: AsyncSession = Depends(get_db),
+    user: User = Depends(get_current_user),
+):
     if not is_color(category_data.color):
-        raise HTTPException(
-            status_code=400,
-            detail="Incorrect color"
-        )
+        raise HTTPException(status_code=400, detail="Incorrect color")
 
     result = await db.execute(
         select(Category).where(
-            Category.name == category_data.name,
-            Category.user_id == user.id
+            Category.name == category_data.name, Category.user_id == user.id
         )
     )
 
     is_name_exist = result.scalar_one_or_none()
 
     if is_name_exist:
-        raise HTTPException(
-            status_code=400,
-            detail="Category already exists"
-        )
+        raise HTTPException(status_code=400, detail="Category already exists")
 
     new_category = Category(
         user_id=user.id,
         name=category_data.name,
         color=category_data.color,
-        position=category_data.position
+        position=category_data.position,
     )
 
     db.add(new_category)
@@ -58,12 +55,10 @@ async def create_category(category_data: CategoryCreate, db: AsyncSession = Depe
 
 
 @router.get("/get", response_model=list[CategoryResponse])
-async def get_categories(db: AsyncSession = Depends(get_db), user: User = Depends(get_current_user)):
-    result = await db.execute(
-        select(Category).where(
-            Category.user_id == user.id
-        )
-    )
+async def get_categories(
+    db: AsyncSession = Depends(get_db), user: User = Depends(get_current_user)
+):
+    result = await db.execute(select(Category).where(Category.user_id == user.id))
 
     user_categories = result.scalars().all()
 
@@ -71,26 +66,21 @@ async def get_categories(db: AsyncSession = Depends(get_db), user: User = Depend
 
 
 @router.delete("/delete/{category_id}")
-async def delete_category(category_id: int, db: AsyncSession = Depends(get_db), user: User = Depends(get_current_user)):
+async def delete_category(
+    category_id: int,
+    db: AsyncSession = Depends(get_db),
+    user: User = Depends(get_current_user),
+):
     result = await db.execute(
-        select(Category).where(
-            Category.user_id == user.id,
-            Category.id == category_id
-        )
+        select(Category).where(Category.user_id == user.id, Category.id == category_id)
     )
     is_category_exist = result.scalar_one_or_none()
 
     if not is_category_exist:
-        raise HTTPException(
-            status_code=404,
-            detail="Category not found"
-        )
+        raise HTTPException(status_code=404, detail="Category not found")
 
     await db.execute(
-        delete(Category).where(
-            Category.user_id == user.id,
-            Category.id == category_id
-        )
+        delete(Category).where(Category.user_id == user.id, Category.id == category_id)
     )
     await db.commit()
 

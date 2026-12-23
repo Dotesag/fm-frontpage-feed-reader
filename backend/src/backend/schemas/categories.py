@@ -14,9 +14,7 @@ class CategoryResponse(BaseModel):
     color: str = Field(min_length=7, max_length=7)
     position: int
 
-    model_config = {
-        "from_attributes": True
-    }
+    model_config = {"from_attributes": True}
 
 
 class CategoryWithFeedsResponse(CategoryResponse):

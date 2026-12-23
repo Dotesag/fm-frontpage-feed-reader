@@ -7,9 +7,7 @@ class FeedResponse(BaseModel):
     url: str
     category_id: int | None
 
-    model_config = {
-        "from_attributes": True
-    }
+    model_config = {"from_attributes": True}
 
 
 class FeedCreate(BaseModel):

@@ -13,29 +13,21 @@ router = APIRouter(prefix="/feed-page", tags=["feed-page"])
 
 @router.get("/get", response_model=FeedPageResponse)
 async def get_categories_with_feeds(
-    db: AsyncSession = Depends(get_db),
-    user: User = Depends(get_current_user)
+    db: AsyncSession = Depends(get_db), user: User = Depends(get_current_user)
 ):
     result = await db.execute(
-        select(Category).where(
-            Category.user_id == user.id
-        ).options(
-            selectinload(Category.feeds)
-        ).order_by(Category.position)
+        select(Category)
+        .where(Category.user_id == user.id)
+        .options(selectinload(Category.feeds))
+        .order_by(Category.position)
     )
     categories = result.scalars().all()
 
     result = await db.execute(
-        select(Feed).where(
-            Feed.user_id == user.id,
-            Feed.category_id.is_(None)
-        )
+        select(Feed).where(Feed.user_id == user.id, Feed.category_id.is_(None))
     )
     uncategorized = result.scalars().all()
 
-    answer = {
-        "categories": categories,
-        "uncategorized": uncategorized
-    }
+    answer = {"categories": categories, "uncategorized": uncategorized}
 
     return answer

@@ -17,6 +17,4 @@ class UserResponse(BaseModel):
     username: str = Field(min_length=3, max_length=32)
     email: EmailStr
 
-    model_config = {
-        "from_attributes": True
-    }
+    model_config = {"from_attributes": True}
