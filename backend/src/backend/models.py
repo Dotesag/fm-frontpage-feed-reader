@@ -46,14 +46,19 @@ class Feed(Base):
     __tablename__ = "feeds"
 
     id: Mapped[int] = mapped_column(primary_key=True)
-    name: Mapped[str] = mapped_column(String(256))
-    url: Mapped[str] = mapped_column(String())
     category_id: Mapped[int | None] = mapped_column(
         ForeignKey("categories.id", ondelete="SET NULL"), nullable=True
     )
+
+    name: Mapped[str] = mapped_column(String(256))
+    url: Mapped[str] = mapped_column(String())
+    favicon_url: Mapped[str] = mapped_column(String())
+    is_healthy: Mapped[bool] = mapped_column(Boolean())
+
     user_id: Mapped[int] = mapped_column(
         ForeignKey("users.id", ondelete="CASCADE")
     )
+
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
     )
