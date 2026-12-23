@@ -8,6 +8,7 @@ from backend.routers.auth import router as auth_router
 from backend.routers.categories import router as categories_router
 from backend.routers.feed_page import router as feed_page_router
 from backend.routers.feeds import router as feeds_router
+from backend.routers.posts import router as posts_router
 
 
 @asynccontextmanager
@@ -29,6 +30,7 @@ app.include_router(auth_router)
 app.include_router(categories_router)
 app.include_router(feeds_router)
 app.include_router(feed_page_router)
+app.include_router(posts_router)
 
 
 @app.get("/health")

@@ -28,3 +28,8 @@ class PostResponse(BaseModel):
     loaded_at: datetime
 
     model_config = {"from_attributes": True}
+
+
+class PostUpdate(BaseModel):
+    is_read: bool | None = None
+    is_saved: bool | None = None
