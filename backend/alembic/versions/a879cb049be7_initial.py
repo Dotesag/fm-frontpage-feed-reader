@@ -19,22 +19,22 @@ branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 
 
-op.create_table(
-    "users",
-    sa.Column("id", sa.Integer(), nullable=False),
-    sa.Column("username", sa.String(length=32), nullable=False),
-    sa.Column("email", sa.String(length=256), nullable=False),
-    sa.Column("hashed_password", sa.String(length=256), nullable=False),
-    sa.Column(
-        "created_at",
-        sa.DateTime(timezone=True),
-        server_default=sa.text("now()"),
-        nullable=False,
-    ),
-    sa.PrimaryKeyConstraint("id"),
-    sa.UniqueConstraint("username"),
-    sa.UniqueConstraint("email"),
-)
+# op.create_table(
+#     "users",
+#     sa.Column("id", sa.Integer(), nullable=False),
+#     sa.Column("username", sa.String(length=32), nullable=False),
+#     sa.Column("email", sa.String(length=256), nullable=False),
+#     sa.Column("hashed_password", sa.String(length=256), nullable=False),
+#     sa.Column(
+#         "created_at",
+#         sa.DateTime(timezone=True),
+#         server_default=sa.text("now()"),
+#         nullable=False,
+#     ),
+#     sa.PrimaryKeyConstraint("id"),
+#     sa.UniqueConstraint("username"),
+#     sa.UniqueConstraint("email"),
+# )
 
 
 def upgrade() -> None:

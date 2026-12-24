@@ -16,8 +16,16 @@ export default function Mainpage() {
             Login status: {loginStatus}
           </div>
         )}
-        {showingPage === "loadingPage" && <LoadingPage />}
-        {showingPage === "errorPage" && <ErrorPage error={error} />}
+        {showingPage === "loadingPage" && (
+          <div className="mt-16 w-full">
+            <LoadingPage />
+          </div>
+        )}
+        {showingPage === "errorPage" && (
+          <div className="mt-16 w-full">
+            <ErrorPage error={error} />
+          </div>
+        )}
         {showingPage === "feedPage" && <FeedPage />}
       </div>
       <Login />

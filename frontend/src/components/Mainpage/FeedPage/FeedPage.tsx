@@ -1,4 +1,3 @@
-import { Feed } from "@/types/feed";
 import SideBar from "./SideBar/SideBar";
 import {
   createContext,
@@ -43,7 +42,7 @@ export default function FeedPage() {
   const [info, setInfo] = useState<FeedPageType | null>();
   const [error, setError] = useState<string | null>();
 
-  useEffect(() => {
+  function loadFeeds() {
     setLoadStatus("loading");
     getFeedPage()
       .then((info) => {
@@ -57,8 +56,13 @@ export default function FeedPage() {
         } else {
           setError("Could not connect to server");
         }
+        setLoadStatus("error");
         setInfo(null);
       });
+  }
+
+  useEffect(() => {
+    loadFeeds();
   }, []);
 
   return (
@@ -74,7 +78,19 @@ export default function FeedPage() {
         setError,
       }}
     >
-      <SideBar />
+      {loadStatus !== "error" ? (
+        <SideBar />
+      ) : (
+        <div className="mt-16 flex flex-col w-full items-center text-lg gap-4">
+          <p>Could not load feeds</p>
+          <button
+            className="button-colored text-base"
+            onClick={() => loadFeeds()}
+          >
+            Try again
+          </button>
+        </div>
+      )}
     </feedContext.Provider>
   );
 }

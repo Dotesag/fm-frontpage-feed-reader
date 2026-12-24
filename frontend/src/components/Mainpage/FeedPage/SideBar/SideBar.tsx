@@ -1,7 +1,5 @@
-import { Feed } from "@/types/feed";
 import { useFeedContext } from "../FeedPage";
-import { useEffect, useState } from "react";
-import "./sidebar.css"
+import "./sidebar.css";
 
 export default function SideBar() {
   const { info, loadStatus } = useFeedContext();
