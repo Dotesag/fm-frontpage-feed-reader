@@ -1,7 +1,9 @@
 import ipaddress
 import socket
 import urllib
+from urllib.parse import urljoin
 
+import requests
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -14,17 +16,40 @@ from backend.schemas import FeedCreate, FeedResponse
 router = APIRouter(prefix="/feeds", tags=["feeds"])
 
 
-def isFeedUrlSafe(url: str) -> bool:
+def is_feed_url_safe(url: str) -> bool:
     try:
         parsedUrl = urllib.parse.urlsplit(url)
         if parsedUrl.scheme not in ["http", "https"] or not parsedUrl.hostname:
             return False
 
-        parsedIp = socket.gethostbyname(parsedUrl.hostname)
-        return ipaddress.ip_address(parsedIp).is_global
+        parsed_ips = socket.getaddrinfo(parsedUrl.hostname, None)
+        for ip in parsed_ips:
+            is_ip_addresses_global = ipaddress.ip_address(ip[4][0]).is_global
+            if not is_ip_addresses_global:
+                return False
+        return True
 
     except ValueError, OSError:
         return False
+
+
+def load_xml_from_url(url: str) -> bytes:
+    max_redirects = 5
+    for _ in range(max_redirects):
+        if not is_feed_url_safe(url):
+            return b""
+
+        r = requests.get(url, timeout=7, allow_redirects=False)
+
+        is_redirect = r.is_redirect
+
+        if is_redirect:
+            url = urljoin(url, r.headers["Location"])
+        else:
+            r.raise_for_status()
+            return r.content
+
+    return b""
 
 
 @router.post("/create", response_model=FeedCreate)
@@ -63,7 +88,7 @@ async def create_feed(
         if not is_category_exist:
             raise HTTPException(status_code=404, detail="Unknown Category")
 
-    if not isFeedUrlSafe(feed_data.url):
+    if not is_feed_url_safe(feed_data.url):
         raise HTTPException(status_code=400, detail="Bad url")
 
     new_feed = Feed(

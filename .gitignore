@@ -55,6 +55,7 @@ coverage/
 
 # Misc
 *.tsbuildinfo
+todo.md
 
 # Python
 .venv/
