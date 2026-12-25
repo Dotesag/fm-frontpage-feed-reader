@@ -1,4 +1,4 @@
-import { useMainContext } from "../../../app/page";
+import { useMainContext } from "../../../app/providers";
 import ErrorPage from "./CommonPages/ErrorPage/ErrorPage";
 import LoadingPage from "./CommonPages/LoadingPage/LoadingPage";
 import FeedPage from "./FeedPage/FeedPage";

@@ -15,12 +15,25 @@ npm i
 npm run dev
 ```
 
-### SQL migrations
+## Backend SQL migrations
 
 ```bash
 cd ./backend
 uv run alembic revision --autogenerate -m "initial"
 uv run alembic upgrade head
+```
+
+## Lint
+
+### Frontend
+```bash
+npm run lint
+```
+
+### Backend
+```bash
+uv run ruff check .
+uv run ruff format .
 ```
 
 ## Environment variables
@@ -37,3 +50,4 @@ uv run alembic upgrade head
 | ------------ | ------------------------------ |
 | DATABASE_URL | Database url                   |
 | SECRET_KEY   | Security key for JWT functions |
+

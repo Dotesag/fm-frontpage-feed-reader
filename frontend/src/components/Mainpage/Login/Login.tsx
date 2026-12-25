@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { useMainContext } from "../../../../app/page";
+import { useMainContext } from "../../../../app/providers";
 import { useTheme } from "next-themes";
 import { useState } from "react";
 import {  login, register } from "@/lib/userLib";

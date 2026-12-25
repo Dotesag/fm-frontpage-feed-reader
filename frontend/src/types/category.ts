@@ -1,5 +1,3 @@
-import { Feed } from "./feed";
-
 export type Category = {
   id: number;
   name: string;

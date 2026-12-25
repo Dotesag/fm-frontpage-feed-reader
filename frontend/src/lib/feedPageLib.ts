@@ -1,4 +1,4 @@
-import { HttpError, API_URL, validateResult } from "./common";
+import { API_URL, validateResult } from "./common";
 import type {
   APICategoryWithFeeds,
   APIFeedPageType,

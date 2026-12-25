@@ -1,5 +1,5 @@
 import { logout } from "@/lib/userLib";
-import { useMainContext } from "../../../../app/page";
+import { useMainContext } from "../../../../app/providers";
 
 export default function Profile() {
   const { user, setUser, setShowingPage, setLoginStatus } = useMainContext();

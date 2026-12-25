@@ -1,4 +1,5 @@
-import { Pages, useMainContext } from "../../../app/page";
+"use client"
+import { Pages, useMainContext } from "../../../app/providers";
 import ThemeSwitcher from "./ThemeSwitcher/ThemeSwitcher";
 
 const buttons: { name: string; page: Pages }[] = [
