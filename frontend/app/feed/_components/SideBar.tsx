@@ -1,4 +1,4 @@
-import { useFeedContext } from "../FeedPage";
+import { useFeedContext } from "../page";
 import "./sidebar.css";
 
 export default function SideBar() {

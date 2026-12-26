@@ -2,6 +2,7 @@ import "./globals.css";
 import { ThemeProvider } from "next-themes";
 import Provider from "./providers";
 import Header from "@/components/Header/Header";
+import Login from "@/components/Login/Login";
 
 export default function RootLayout({
   children,
@@ -14,7 +15,10 @@ export default function RootLayout({
         <ThemeProvider enableSystem attribute="class" defaultTheme="system">
           <Provider>
             <Header />
-            {children}
+            <div className="flex flex-1 min-h-0 relative">
+              {children}
+              <Login />
+            </div>
           </Provider>
         </ThemeProvider>
       </body>

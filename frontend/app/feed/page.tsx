@@ -1,4 +1,6 @@
-import SideBar from "./SideBar/SideBar";
+"use client";
+
+import SideBar from "./_components/SideBar";
 import {
   createContext,
   Dispatch,
@@ -10,6 +12,8 @@ import {
 import { FeedPageType } from "@/types/feedPage";
 import { getFeedPage } from "@/lib/feedPageLib";
 import { HttpError } from "@/lib/common";
+import { useMainContext } from "../providers";
+import { useRouter } from "next/navigation";
 
 type Windows = "all" | "saved";
 
@@ -42,6 +46,9 @@ export default function FeedPage() {
   const [info, setInfo] = useState<FeedPageType | null>();
   const [error, setError] = useState<string | null>();
 
+  const { user } = useMainContext();
+  const router = useRouter();
+
   function loadFeeds() {
     setLoadStatus("loading");
     getFeedPage()
@@ -64,6 +71,12 @@ export default function FeedPage() {
   useEffect(() => {
     loadFeeds();
   }, []);
+
+  // useEffect(() => {
+  //   if (!user) {
+  //     router.push("/");
+  //   }
+  // }, []);
 
   return (
     <feedContext.Provider

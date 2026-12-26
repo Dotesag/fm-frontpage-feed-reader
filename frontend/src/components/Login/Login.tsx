@@ -1,8 +1,9 @@
+"use client";
 import Image from "next/image";
-import { useMainContext } from "../../../../app/providers";
+import { useMainContext } from "../../../app/providers";
 import { useTheme } from "next-themes";
 import { useState } from "react";
-import {  login, register } from "@/lib/userLib";
+import { login, register } from "@/lib/userLib";
 import { HttpError } from "@/lib/common";
 
 export default function Login() {
@@ -55,7 +56,7 @@ export default function Login() {
 
   return (
     <section
-      className={`border-l relative bg-bg-secondary h-full border-border duration-400 flex gap-10 flex-col items-center py-28 overflow-hidden 
+      className={`border-l right-0 absolute bg-bg-secondary h-full border-border duration-400 flex gap-10 flex-col items-center py-28 overflow-hidden 
         ${loginStatus === "logging" || loginStatus === "registering" ? "w-content opacity-100" : "w-0 invisible opacity-0"}`}
     >
       <div className="flex text-2xl w-full max-w-80 justify-center px-10">

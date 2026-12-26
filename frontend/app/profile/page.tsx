@@ -1,8 +1,12 @@
+"use client";
+
 import { logout } from "@/lib/userLib";
-import { useMainContext } from "../../../../app/providers";
+import { useMainContext } from "../providers";
+import { useRouter } from "next/navigation";
 
 export default function Profile() {
   const { user, setUser, setShowingPage, setLoginStatus } = useMainContext();
+  const router = useRouter();
 
   return (
     <section className="w-full pt-16">
@@ -22,11 +26,11 @@ export default function Profile() {
           </div>
           <button
             className="button-colored"
-            onClick={() => {
-              logout();
+            onClick={async () => {
+              await logout();
               setUser(null);
-              setShowingPage("defaultPage");
               setLoginStatus("unregistered");
+              router.push("/");
             }}
           >
             Log out
