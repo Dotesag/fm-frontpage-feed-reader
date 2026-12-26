@@ -13,7 +13,8 @@ import { FeedPageType } from "@/types/feedPage";
 import { getFeedPage } from "@/lib/feedPageLib";
 import { HttpError } from "@/lib/common";
 import { useMainContext } from "../providers";
-import { useRouter } from "next/navigation";
+import UnauthorizedPage from "@/components/CommonPages/UnauthorizedPage/UnauthorizedPage";
+import LoadingPage from "@/components/CommonPages/LoadingPage/LoadingPage";
 
 type Windows = "all" | "saved";
 
@@ -46,10 +47,12 @@ export default function FeedPage() {
   const [info, setInfo] = useState<FeedPageType | null>();
   const [error, setError] = useState<string | null>();
 
-  const { user } = useMainContext();
-  const router = useRouter();
+  const { loginStatus, user, setLoginStatus, setUser } = useMainContext();
 
   function loadFeeds() {
+    if (loginStatus !== "logged") {
+      return;
+    }
     setLoadStatus("loading");
     getFeedPage()
       .then((info) => {
@@ -59,6 +62,11 @@ export default function FeedPage() {
       .catch((error) => {
         setInfo(null);
         if (error instanceof HttpError) {
+          if (error.status == 401) {
+            setLoginStatus("unregistered");
+            setUser(null);
+            return;
+          }
           setError(error.message);
         } else {
           setError("Could not connect to server");
@@ -70,13 +78,7 @@ export default function FeedPage() {
 
   useEffect(() => {
     loadFeeds();
-  }, []);
-
-  // useEffect(() => {
-  //   if (!user) {
-  //     router.push("/");
-  //   }
-  // }, []);
+  }, [user]);
 
   return (
     <feedContext.Provider
@@ -91,9 +93,11 @@ export default function FeedPage() {
         setError,
       }}
     >
-      {loadStatus !== "error" ? (
+      {loginStatus === "checking" ? (
+        <LoadingPage />
+      ) : loginStatus === "logged" && loadStatus !== "error" ? (
         <SideBar />
-      ) : (
+      ) : loginStatus === "logged" ? (
         <div className="mt-16 flex flex-col w-full items-center text-lg gap-4">
           <p>Could not load feeds</p>
           <button
@@ -103,6 +107,8 @@ export default function FeedPage() {
             Try again
           </button>
         </div>
+      ) : (
+        <UnauthorizedPage />
       )}
     </feedContext.Provider>
   );
