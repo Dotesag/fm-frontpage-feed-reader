@@ -44,10 +44,10 @@ export function useFeedContext() {
 export default function FeedPage() {
   const [showingWindow, setShowingWindow] = useState<Windows>("all");
   const [loadStatus, setLoadStatus] = useState<LoadStatus>("loading");
-  const [info, setInfo] = useState<FeedPageType | null>();
-  const [error, setError] = useState<string | null>();
+  const [info, setInfo] = useState<FeedPageType | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
-  const { loginStatus, user, setLoginStatus, setUser } = useMainContext();
+  const { loginStatus, setLoginStatus, setUser } = useMainContext();
 
   function loadFeeds() {
     if (loginStatus !== "logged") {
@@ -78,7 +78,7 @@ export default function FeedPage() {
 
   useEffect(() => {
     loadFeeds();
-  }, [user]);
+  }, [loginStatus]);
 
   return (
     <feedContext.Provider

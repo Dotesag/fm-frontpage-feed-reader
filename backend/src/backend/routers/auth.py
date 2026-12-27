@@ -6,7 +6,12 @@ from backend.database import get_db
 from backend.models import User
 from backend.routers.dependencies import get_current_user
 from backend.schemas import UserCreate, UserLogin, UserResponse
-from backend.security import create_access_token, hash_password, verify_password
+from backend.security import (
+    COOKIE_SECURE,
+    create_access_token,
+    hash_password,
+    verify_password,
+)
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
@@ -48,7 +53,7 @@ async def register(
         key="access_token",
         value=token,
         max_age=60 * 60,
-        secure=False,
+        secure=COOKIE_SECURE,
         samesite="lax",
         httponly=True,
     )
@@ -76,7 +81,7 @@ async def login(
         value=token,
         httponly=True,
         samesite="lax",
-        secure=False,
+        secure=COOKIE_SECURE,
         max_age=60 * 60,
     )
 

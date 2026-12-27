@@ -62,7 +62,7 @@ class Feed(Base):
 
     name: Mapped[str] = mapped_column(String(256))
     url: Mapped[str] = mapped_column(String())
-    favicon_url: Mapped[str] = mapped_column(String())
+    favicon_url: Mapped[str | None] = mapped_column(String())
     is_healthy: Mapped[bool] = mapped_column(Boolean())
 
     created_at: Mapped[datetime] = mapped_column(

@@ -1,8 +1,6 @@
 import "./globals.css";
 import { ThemeProvider } from "next-themes";
 import Provider from "./providers";
-import Header from "@/components/Header/Header";
-import Login from "@/components/Login/Login";
 
 export default function RootLayout({
   children,

@@ -10,6 +10,7 @@ dotenv.load_dotenv()
 SECRET_KEY = os.environ["SECRET_KEY"]
 ALGORITHM = "HS256"
 TOKEN_EXPIRE_MINUTES = 60
+COOKIE_SECURE = os.environ["COOKIE_SECURE"].lower() == "true"
 
 
 def hash_password(password: str) -> str:

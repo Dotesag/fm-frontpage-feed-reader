@@ -26,11 +26,13 @@ uv run alembic upgrade head
 ## Lint
 
 ### Frontend
+
 ```bash
 npm run lint
 ```
 
 ### Backend
+
 ```bash
 uv run ruff check .
 uv run ruff format .
@@ -46,8 +48,8 @@ uv run ruff format .
 
 ### Backend
 
-| Name         | Meaning                        |
-| ------------ | ------------------------------ |
-| DATABASE_URL | Database url                   |
-| SECRET_KEY   | Security key for JWT functions |
-
+| Name          | Meaning                                  |
+| ------------- | ---------------------------------------- |
+| DATABASE_URL  | Database url                             |
+| SECRET_KEY    | Security key for JWT functions           |
+| COOKIE_SECURE | false or true - using cookies with HTTPS |

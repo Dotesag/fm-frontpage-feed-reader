@@ -40,7 +40,7 @@ export function useMainContext() {
   return ctx;
 }
 
-export default function Provider({ children }) {
+export default function Provider({ children }: { children: React.ReactNode }) {
   const [loginStatus, setLoginStatus] = useState<LoginStatus>("checking");
   const [user, setUser] = useState<User | null>();
   const [error, setError] = useState<string | null>();

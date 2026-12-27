@@ -52,14 +52,15 @@ def load_xml_from_url(url: str) -> bytes:
     return b""
 
 
-@router.post("/create", response_model=FeedCreate)
+@router.post("/create", response_model=FeedResponse)
 async def create_feed(
     feed_data: FeedCreate,
     db: AsyncSession = Depends(get_db),
     user: User = Depends(get_current_user),
 ):
     result = await db.execute(
-        select(Feed).where(Feed.user_id == user.id, Feed.name == feed_data.name)
+        select(Feed).where(Feed.user_id == user.id,
+                           Feed.name == feed_data.name)
     )
     is_name_exist = result.scalar_one_or_none()
 
@@ -74,7 +75,8 @@ async def create_feed(
     is_url_exist = result.scalar_one_or_none()
 
     if is_url_exist:
-        raise HTTPException(status_code=400, detail="Feed with this url already exists")
+        raise HTTPException(
+            status_code=400, detail="Feed with this url already exists")
 
     if feed_data.category_id is not None:
         result = await db.execute(
@@ -96,6 +98,7 @@ async def create_feed(
         category_id=feed_data.category_id,
         name=feed_data.name,
         url=feed_data.url,
+        is_healthy=True,  # Change
     )
 
     db.add(new_feed)

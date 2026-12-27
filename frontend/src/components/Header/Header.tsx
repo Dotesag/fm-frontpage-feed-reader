@@ -2,7 +2,6 @@
 import Link from "next/link";
 import { useMainContext } from "../../../app/providers";
 import ThemeSwitcher from "./ThemeSwitcher/ThemeSwitcher";
-import { useState } from "react";
 import { usePathname } from "next/navigation";
 
 const buttons: { name: string; ref: string }[] = [

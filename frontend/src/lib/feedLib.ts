@@ -14,12 +14,12 @@ export function mapApiFeed(apiFeed: APIFeed): Feed {
 export async function createFeed(
   name: string,
   url: string,
-  categoryId: number,
+  category_id: number,
 ): Promise<Feed> {
   const res = await fetch(`${API_URL}/feeds/create`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ name, url, categoryId }),
+    body: JSON.stringify({ name, url, category_id }),
     credentials: "include",
   });
 
