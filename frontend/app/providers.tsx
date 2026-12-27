@@ -10,6 +10,9 @@ import type { User } from "@/types/user";
 import { useEffect } from "react";
 import { getUser } from "@/lib/userLib";
 import { HttpError } from "@/lib/common";
+import Header from "@/components/Header/Header";
+import Login from "@/components/Login/Login";
+import ErrorPage from "@/components/CommonPages/ErrorPage/ErrorPage";
 
 type MainContextType = {
   loginStatus: LoginStatus;
@@ -72,7 +75,11 @@ export default function Provider({ children }) {
         setError,
       }}
     >
-      {children}
+      <Header />
+      <div className="flex flex-1 min-h-0 relative">
+        {!error ? children : <ErrorPage error="Could not connect to server" />}
+        <Login />
+      </div>
     </mainContext.Provider>
   );
 }

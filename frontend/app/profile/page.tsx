@@ -5,7 +5,7 @@ import { useMainContext } from "../providers";
 import { useRouter } from "next/navigation";
 
 export default function Profile() {
-  const { user, setUser, setShowingPage, setLoginStatus } = useMainContext();
+  const { user, setUser, setLoginStatus } = useMainContext();
   const router = useRouter();
 
   return (

@@ -58,11 +58,14 @@
   }
 
   .button-colored {
-    @apply bg-bg-tertiary px-2 py-1.5 rounded-md;
+    @apply bg-bg-secondary px-2 py-1.5 rounded-md hover:bg-bg-tertiary duration-150;
+  }
+
+  .header-button {
+    @apply hover:bg-bg-tertiary px-3 py-1 rounded-md text-text-secondary hover:text-text-primary duration-150;
   }
 
   .loginInput {
     @apply border border-border-subtle w-full py-2 px-2 rounded-md flex items-center;
   }
-
 }

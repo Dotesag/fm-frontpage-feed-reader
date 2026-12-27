@@ -1,8 +1,9 @@
 "use client";
+
 import Image from "next/image";
 import { useMainContext } from "../../../app/providers";
 import { useTheme } from "next-themes";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { login, register } from "@/lib/userLib";
 import { HttpError } from "@/lib/common";
 
@@ -16,6 +17,12 @@ export default function Login() {
   const [email, setEmail] = useState<string>("");
   const [password, setPassword] = useState<string>("");
   const [repeatPassword, setRepeatPassword] = useState<string>("");
+
+  const [mounted, setMounted] = useState<boolean>(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   async function handleRegistrationSubmit() {
     if (password !== repeatPassword) {
@@ -182,18 +189,20 @@ export default function Login() {
           setLoginStatus("unregistered");
         }}
       >
-        <Image
-          src={
-            theme === "light"
-              ? "/images/light/icon-cross.svg"
-              : "/images/dark/icon-cross.svg"
-          }
-          alt=""
-          width={512}
-          height={512}
-          draggable={false}
-          className="w-10 h-10 absolute left-5 top-5"
-        />
+        {mounted && (
+          <Image
+            src={
+              theme === "light"
+                ? "/images/light/icon-cross.svg"
+                : "/images/dark/icon-cross.svg"
+            }
+            alt=""
+            width={512}
+            height={512}
+            draggable={false}
+            className="w-10 h-10 absolute left-5 top-5"
+          />
+        )}
       </button>
     </section>
   );

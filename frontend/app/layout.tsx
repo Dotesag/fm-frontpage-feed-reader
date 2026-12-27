@@ -13,13 +13,7 @@ export default function RootLayout({
     <html lang="en" suppressHydrationWarning>
       <body className="flex h-dvh flex-col bg-bg-primary text-text-primary">
         <ThemeProvider enableSystem attribute="class" defaultTheme="system">
-          <Provider>
-            <Header />
-            <div className="flex flex-1 min-h-0 relative">
-              {children}
-              <Login />
-            </div>
-          </Provider>
+          <Provider>{children}</Provider>
         </ThemeProvider>
       </body>
     </html>
