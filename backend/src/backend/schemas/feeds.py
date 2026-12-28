@@ -4,7 +4,7 @@ from pydantic import BaseModel, Field
 class FeedResponse(BaseModel):
     id: int
     category_id: int | None
-    
+
     title: str
     custom_name: str | None
     description: str | None
@@ -17,6 +17,6 @@ class FeedResponse(BaseModel):
 
 
 class FeedCreate(BaseModel):
-    name: str = Field(max_length=256)
     url: str
+    custom_name: str
     category_id: int | None = None
