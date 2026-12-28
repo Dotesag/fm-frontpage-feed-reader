@@ -40,12 +40,14 @@ class Category(Base):
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)
-    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    user_id: Mapped[int] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"))
     name: Mapped[str] = mapped_column(String(64))
     color: Mapped[str] = mapped_column(String(7))
     position: Mapped[int] = mapped_column(default=0)
 
-    user: Mapped[User] = relationship(back_populates="categories", passive_deletes=True)
+    user: Mapped[User] = relationship(
+        back_populates="categories", passive_deletes=True)
     feeds: Mapped[list[Feed]] = relationship(
         back_populates="category", passive_deletes=True
     )
@@ -58,9 +60,13 @@ class Feed(Base):
     category_id: Mapped[int | None] = mapped_column(
         ForeignKey("categories.id", ondelete="SET NULL"), nullable=True
     )
-    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    user_id: Mapped[int] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"))
 
-    name: Mapped[str] = mapped_column(String(256))
+    title: Mapped[str] = mapped_column(String())
+    custom_name: Mapped[str | None] = mapped_column(String())
+    description: Mapped[str | None] = mapped_column(String())
+    link: Mapped[str | None] = mapped_column(String())
     url: Mapped[str] = mapped_column(String())
     favicon_url: Mapped[str | None] = mapped_column(String())
     is_healthy: Mapped[bool] = mapped_column(Boolean())
@@ -85,8 +91,10 @@ class Post(Base):
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)
-    feed_id: Mapped[int] = mapped_column(ForeignKey("feeds.id", ondelete="CASCADE"))
-    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    feed_id: Mapped[int] = mapped_column(
+        ForeignKey("feeds.id", ondelete="CASCADE"))
+    user_id: Mapped[int] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"))
 
     is_read: Mapped[bool] = mapped_column(
         Boolean(), default=False, server_default="false"
@@ -116,7 +124,8 @@ class Post(Base):
         DateTime(timezone=True), server_default=func.now()
     )
 
-    feed: Mapped[Feed] = relationship(back_populates="posts", passive_deletes=True)
+    feed: Mapped[Feed] = relationship(
+        back_populates="posts", passive_deletes=True)
     post_categories: Mapped[list[PostCategory]] = relationship(
         back_populates="post", cascade="all, delete-orphan", passive_deletes=True
     )
@@ -125,11 +134,13 @@ class Post(Base):
 class PostCategory(Base):
     __tablename__ = "post_categories"
     __table_args__ = (
-        UniqueConstraint("post_id", "name", name="uq_post_categories_name_post_id"),
+        UniqueConstraint("post_id", "name",
+                         name="uq_post_categories_name_post_id"),
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)
-    post_id: Mapped[int] = mapped_column(ForeignKey("posts.id", ondelete="CASCADE"))
+    post_id: Mapped[int] = mapped_column(
+        ForeignKey("posts.id", ondelete="CASCADE"))
     name: Mapped[str] = mapped_column(String())
 
     post: Mapped[Post] = relationship(

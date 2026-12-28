@@ -2,6 +2,7 @@ import ipaddress
 import socket
 import urllib
 from urllib.parse import urljoin
+import feedparser
 
 import requests
 from fastapi import APIRouter, Depends, HTTPException
@@ -33,23 +34,10 @@ def is_feed_url_safe(url: str) -> bool:
         return False
 
 
-def load_xml_from_url(url: str) -> bytes:
-    max_redirects = 5
-    for _ in range(max_redirects):
-        if not is_feed_url_safe(url):
-            return b""
-
-        r = requests.get(url, timeout=7, allow_redirects=False)
-
-        is_redirect = r.is_redirect
-
-        if is_redirect:
-            url = urljoin(url, r.headers["Location"])
-        else:
-            r.raise_for_status()
-            return r.content
-
-    return b""
+def load_feed(url: str):
+    d: feedparser.FeedParserDict = feedparser.parse(url)
+    
+    title = d["channel"].get("title", "No title")
 
 
 @router.post("/create", response_model=FeedResponse)
@@ -69,6 +57,7 @@ async def create_feed(
             status_code=400, detail="Feed with this name already exists"
         )
 
+
     result = await db.execute(
         select(Feed).where(Feed.user_id == user.id, Feed.url == feed_data.url)
     )
@@ -77,6 +66,7 @@ async def create_feed(
     if is_url_exist:
         raise HTTPException(
             status_code=400, detail="Feed with this url already exists")
+
 
     if feed_data.category_id is not None:
         result = await db.execute(
@@ -90,8 +80,11 @@ async def create_feed(
         if not is_category_exist:
             raise HTTPException(status_code=404, detail="Unknown Category")
 
+
     if not is_feed_url_safe(feed_data.url):
         raise HTTPException(status_code=400, detail="Bad url")
+
+    
 
     new_feed = Feed(
         user_id=user.id,
