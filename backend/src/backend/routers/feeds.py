@@ -1,4 +1,5 @@
 import asyncio
+import datetime
 import ipaddress
 import socket
 import urllib
@@ -9,7 +10,7 @@ from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.database import get_db
-from backend.models import Category, Feed, User
+from backend.models import Category, Feed, Post, User
 from backend.routers.dependencies import get_current_user
 from backend.schemas import FeedCreate, FeedResponse
 
@@ -33,23 +34,18 @@ def is_feed_url_safe(url: str) -> bool:
         return False
 
 
+def get_date(date) -> datetime.datetime | None:
+    if date is None:
+        return
+    return datetime.datetime(date.tm_year, date.tm_mon, date.tm_mday, date.tm_hour, date.tm_min, date.tm_sec, tzinfo=datetime.timezone.utc,)
+
+
 @router.post("/create", response_model=FeedResponse)
 async def create_feed(
     feed_data: FeedCreate,
     db: AsyncSession = Depends(get_db),
     user: User = Depends(get_current_user),
 ):
-    result = await db.execute(
-        select(Feed).where(Feed.user_id == user.id,
-                           Feed.name == feed_data.name)
-    )
-    is_name_exist = result.scalar_one_or_none()
-
-    if is_name_exist:
-        raise HTTPException(
-            status_code=400, detail="Feed with this name already exists"
-        )
-
     result = await db.execute(
         select(Feed).where(Feed.user_id == user.id, Feed.url == feed_data.url)
     )
@@ -102,6 +98,34 @@ async def create_feed(
         )
 
     db.add(new_feed)
+
+    await db.flush()
+
+    if not (data.status >= 400 or data.bozo == 1):
+        posts = data.entries
+
+        for post in posts:
+            post_content = post.get("content")
+            if post_content is not None and len(post_content) > 0:
+                content = post_content[0].get("value")
+            else:
+                content = None
+
+            new_post = Post(
+                feed_id=new_feed.id,
+                user_id=user.id,
+
+                author=post.get("author"),
+                title=post.get("title"),
+                link=post.get("link"),
+                description=post.get("description"),
+                comments_link=post.get("comments"),
+                content=content,
+                guid=post.get("id"),
+                enclosures=post.get("enclosures"),
+                published_at=get_date(post.get("published_parsed"))
+            )
+            db.add(new_post)
 
     await db.commit()
 

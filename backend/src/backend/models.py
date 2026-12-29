@@ -1,6 +1,8 @@
 from datetime import datetime
+from typing import Any
 
 from sqlalchemy import (
+    JSON,
     Boolean,
     DateTime,
     ForeignKey,
@@ -104,18 +106,16 @@ class Post(Base):
     )
 
     author: Mapped[str | None] = mapped_column(String(), nullable=True)
-    title: Mapped[str] = mapped_column(String())
-    link: Mapped[str] = mapped_column(String())
+    title: Mapped[str | None] = mapped_column(String(), nullable=True)
+    link: Mapped[str | None] = mapped_column(String(), nullable=True)
     description: Mapped[str | None] = mapped_column(Text(), nullable=True)
     comments_link: Mapped[str | None] = mapped_column(String(), nullable=True)
     content: Mapped[str | None] = mapped_column(String, nullable=True)
 
     guid: Mapped[str | None] = mapped_column(String(), nullable=True)
 
-    enclosure_type: Mapped[str | None] = mapped_column(String(), nullable=True)
-    enclosure_link: Mapped[str | None] = mapped_column(String(), nullable=True)
-
-    source_link: Mapped[str | None] = mapped_column(String(), nullable=True)
+    enclosures: Mapped[list[dict[str, Any]] | None] = mapped_column(
+        JSON(), nullable=True)
 
     published_at: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True), nullable=True
