@@ -1,10 +1,10 @@
 from fastapi import APIRouter, Depends
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from backend.database import get_db
-from backend.models import Category, Feed, User
+from backend.models import Category, Feed, Post, User
 from backend.routers.dependencies import get_current_user
 from backend.schemas import FeedPageResponse
 
@@ -23,11 +23,37 @@ async def get_categories_with_feeds(
     )
     categories = result.scalars().all()
 
+    result = await db.execute(select(Post.feed_id, func.count(Post.id))
+                              .where(Post.user_id == user.id, Post.is_read.is_(False))
+                              .group_by(Post.feed_id)
+                              )
+    unread_posts = dict(result.all())
+
+    for category in categories:
+        category_unread_count = 0
+
+        feeds = category.feeds
+        for feed in feeds:
+            unread_count = unread_posts.get(feed.id, 0)
+
+            feed.unread_count = unread_count
+            category_unread_count += unread_count
+
+        category.unread_count = category_unread_count
+
     result = await db.execute(
         select(Feed).where(Feed.user_id == user.id, Feed.category_id.is_(None))
     )
-    uncategorized = result.scalars().all()
+    uncategorized_feeds = result.scalars().all()
 
-    answer = {"categories": categories, "uncategorized": uncategorized}
+    uncategorized_unread_count = 0
+    for feed in uncategorized_feeds:
+        unread_count = unread_posts.get(feed.id, 0)
+
+        feed.unread_count = unread_count
+        uncategorized_unread_count += unread_count
+
+    answer = {"categories": categories, "uncategorized": uncategorized_feeds,
+              "uncategorized_unread_count": uncategorized_unread_count}
 
     return answer

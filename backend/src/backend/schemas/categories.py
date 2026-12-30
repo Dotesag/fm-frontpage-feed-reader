@@ -1,6 +1,6 @@
 from pydantic import BaseModel, Field
 
-from backend.schemas.feeds import FeedResponse
+from backend.schemas.feeds import FeedWithUnreadCountResponse
 
 
 class CategoryCreate(BaseModel):
@@ -19,4 +19,5 @@ class CategoryResponse(BaseModel):
 
 
 class CategoryWithFeedsResponse(CategoryResponse):
-    feeds: list[FeedResponse] = []
+    feeds: list[FeedWithUnreadCountResponse] = []
+    unread_count: int

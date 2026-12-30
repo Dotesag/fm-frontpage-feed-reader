@@ -20,3 +20,7 @@ class FeedCreate(BaseModel):
     url: str
     custom_name: str | None = None
     category_id: int | None = None
+
+
+class FeedWithUnreadCountResponse(FeedResponse):
+    unread_count: int
