@@ -1,20 +1,28 @@
 import { APICategory, Category } from "./category";
-import { APIFeed, Feed } from "./feed";
+import { APIFeedWithUnreadCount, FeedWithUnreadCount } from "./feed";
 
 export type FeedPageType = {
   categories: CategoryWithFeeds[];
-  uncategorized: Feed[];
+  uncategorized: FeedWithUnreadCount[];
+  allUnreadCount: number;
+  uncategorizedUnreadCount: number;
+  savedCount: number;
 };
 
 export type APIFeedPageType = {
   categories: APICategoryWithFeeds[];
-  uncategorized: APIFeed[];
+  uncategorized: APIFeedWithUnreadCount[];
+  all_unread_count: number;
+  uncategorized_unread_count: number;
+  saved_count: number;
 };
 
 export type CategoryWithFeeds = Category & {
-  feeds: Feed[];
+  feeds: FeedWithUnreadCount[];
+  unreadCount: number;
 };
 
 export type APICategoryWithFeeds = APICategory & {
-  feeds: APIFeed[];
+  feeds: APIFeedWithUnreadCount[];
+  unread_count: number;
 };

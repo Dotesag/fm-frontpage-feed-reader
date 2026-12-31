@@ -19,4 +19,7 @@
   .feed {
     @apply flex justify-between ml-8;
   }
+  .sidebar-select-button {
+    @apply flex justify-between px-2.5 py-2 hover:bg-accent-subtle rounded-md duration-150 cursor-pointer;
+  }
 }

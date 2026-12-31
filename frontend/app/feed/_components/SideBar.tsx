@@ -3,12 +3,6 @@ import "./sidebar.css";
 
 export default function SideBar() {
   const { info, loadStatus } = useFeedContext();
-  const feedsCount =
-    info?.categories.reduce(
-      (accumulator, currCategory) => accumulator + currCategory.feeds.length,
-      0,
-    ) ?? 0;
-  const totalFeedsCount = feedsCount + (info?.uncategorized.length ?? 0);
 
   return (
     <div>
@@ -16,11 +10,16 @@ export default function SideBar() {
         {loadStatus === "success" && (
           <div className="flex flex-col gap-5">
             <div className="flex flex-col">
-              <div className="flex justify-between">
-                <p>All items</p>
-                <p>{totalFeedsCount}</p>
+              <div className="flex flex-col gap-3">
+                <div className="sidebar-select-button">
+                  <p>All items</p>
+                  <p>{info.allUnreadCount}</p>
+                </div>
+                <div className="sidebar-select-button">
+                  <p>Saved</p>
+                  <p>{info.savedCount}</p>
+                </div>
               </div>
-              {/* <p>Saved</p> */}
             </div>
             <hr className="border-border-subtle mt-3" />
             <div>
@@ -41,7 +40,7 @@ export default function SideBar() {
                           ></div>
                           <h4>{category.name}</h4>
                         </div>
-                        <p>{category.feeds.length}</p>
+                        <p>{category.unreadCount}</p>
                       </div>
                       <ul>
                         {category.feeds.map((feed) => {
@@ -61,7 +60,7 @@ export default function SideBar() {
                       <div className="category-color bg-text-secondary"></div>
                       <h4>Uncategorized</h4>
                     </div>
-                    <p>{info.uncategorized.length}</p>
+                    <p>{info.uncategorizedUnreadCount}</p>
                   </div>
                   <ul>
                     {info.uncategorized.map((feed) => {

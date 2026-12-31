@@ -121,7 +121,7 @@ async def create_feed(
                 description=post.get("description"),
                 comments_link=post.get("comments"),
                 content=content,
-                guid=post.get("id"),
+                guid=post.get("id") or post.get("link"),
                 enclosures=post.get("enclosures"),
                 published_at=get_date(post.get("published_parsed"))
             )
@@ -175,9 +175,14 @@ async def refresh_all_feeds(db: AsyncSession):
 
     for feed in feeds:
         url = feed.url
+        if not is_feed_url_safe(url):
+            continue
+
         data = await asyncio.to_thread(feedparser.parse, url)
+
         if data.status >= 400 or data.bozo == 1:
             feed.is_healthy = False
+
         else:
             loaded_feed = data.feed
             image = loaded_feed.get("image") or {}
@@ -188,5 +193,58 @@ async def refresh_all_feeds(db: AsyncSession):
             feed.link = loaded_feed.get("link")
             feed.favicon_url = image.get("href") or image.get("url")
             feed.is_healthy = True
+
+            result = await db.execute(
+                select(Post.guid, Post).where(Post.feed_id == feed.id)
+            )
+            feed_posts = dict(result.all())
+
+            loaded_posts = data.entries
+
+            for post in loaded_posts:
+                guid = post.get("id") or post.get("link")
+                if guid is not None:
+                    if post.guid in feed_posts.keys():
+                        updating_post = feed_posts.get(post.guid)
+
+                        post_content = post.get("content")
+                        if post_content is not None and len(post_content) > 0:
+                            content = post_content[0].get("value")
+                        else:
+                            content = None
+
+                        updating_post.author = post.get("author")
+                        updating_post.title = post.get("title")
+                        updating_post.link = post.get("link")
+                        updating_post.description = post.get("description")
+                        updating_post.comments_link = post.get("comments")
+                        updating_post.content = content
+                        updating_post.guid = post.get("id") or post.get("link")
+                        updating_post.enclosures = post.get("enclosures")
+                        updating_post.published_at = get_date(
+                            post.get("published_parsed"))
+                    else:
+                        post_content = post.get("content")
+                        if post_content is not None and len(post_content) > 0:
+                            content = post_content[0].get("value")
+                        else:
+                            content = None
+
+                        new_post = Post(
+                            feed_id=feed.id,
+                            user_id=feed.user_id,
+
+                            author=post.get("author"),
+                            title=post.get("title"),
+                            link=post.get("link"),
+                            description=post.get("description"),
+                            comments_link=post.get("comments"),
+                            content=content,
+                            guid=post.get("id") or post.get("link"),
+                            enclosures=post.get("enclosures"),
+                            published_at=get_date(post.get("published_parsed"))
+                        )
+                        feed_posts[new_post.guid] = new_post
+                        db.add(new_post)
 
     await db.commit()

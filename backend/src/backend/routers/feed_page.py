@@ -23,11 +23,19 @@ async def get_categories_with_feeds(
     )
     categories = result.scalars().all()
 
+    result = await db.execute(
+        select(func.count(Post.id))
+        .where(Post.user_id == user.id, Post.is_saved.is_(True))
+    )
+    saved_count = result.scalar_one()
+
     result = await db.execute(select(Post.feed_id, func.count(Post.id))
                               .where(Post.user_id == user.id, Post.is_read.is_(False))
                               .group_by(Post.feed_id)
                               )
     unread_posts = dict(result.all())
+
+    all_unread_count = 0
 
     for category in categories:
         category_unread_count = 0
@@ -40,6 +48,7 @@ async def get_categories_with_feeds(
             category_unread_count += unread_count
 
         category.unread_count = category_unread_count
+        all_unread_count += category_unread_count
 
     result = await db.execute(
         select(Feed).where(Feed.user_id == user.id, Feed.category_id.is_(None))
@@ -53,7 +62,12 @@ async def get_categories_with_feeds(
         feed.unread_count = unread_count
         uncategorized_unread_count += unread_count
 
+    all_unread_count += uncategorized_unread_count
+
     answer = {"categories": categories, "uncategorized": uncategorized_feeds,
-              "uncategorized_unread_count": uncategorized_unread_count}
+              "all_unread_count": all_unread_count,
+              "uncategorized_unread_count": uncategorized_unread_count,
+              "saved_count": saved_count
+              }
 
     return answer

@@ -11,3 +11,11 @@ export type APIFeed = {
   url: string;
   category_id: string;
 };
+
+export type FeedWithUnreadCount = Feed & {
+  unreadCount: number;
+};
+
+export type APIFeedWithUnreadCount = APIFeed & {
+  unread_count: number;
+};
