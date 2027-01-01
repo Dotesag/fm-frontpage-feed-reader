@@ -1,15 +1,27 @@
 export type Feed = {
   id: number;
-  name: string;
-  url: string;
   categoryId: string;
+
+  title: string;
+  custom_name: string | null;
+  description: string | null;
+  link: string | null;
+  faviconUrl: string | null;
+  url: string;
+  isHealthy: boolean;
 };
 
 export type APIFeed = {
   id: number;
-  name: string;
-  url: string;
   category_id: string;
+
+  title: string;
+  custom_name: string | null;
+  description: string | null;
+  link: string | null;
+  favicon_url: string | null;
+  url: string;
+  is_healthy: boolean;
 };
 
 export type FeedWithUnreadCount = Feed & {

@@ -14,7 +14,7 @@
   }
 
   .category p {
-    @apply text-text-secondary mb-2;
+    @apply text-text-secondary;
   }
   .feed {
     @apply flex justify-between ml-8;

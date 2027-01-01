@@ -1,8 +1,15 @@
+import { useEffect } from "react";
 import { useFeedContext } from "../page";
 import "./sidebar.css";
+import Image from "next/image";
+import { Feed, FeedWithUnreadCount } from "@/types/feed";
 
 export default function SideBar() {
   const { info, loadStatus } = useFeedContext();
+
+  useEffect(() => {
+    console.log(info);
+  }, [info]);
 
   return (
     <div>
@@ -44,11 +51,7 @@ export default function SideBar() {
                       </div>
                       <ul>
                         {category.feeds.map((feed) => {
-                          return (
-                            <li key={feed.id} className="feed">
-                              <p>{feed.name}</p>
-                            </li>
-                          );
+                          return <FeedItem feed={feed} />;
                         })}
                       </ul>
                     </li>
@@ -64,11 +67,7 @@ export default function SideBar() {
                   </div>
                   <ul>
                     {info.uncategorized.map((feed) => {
-                      return (
-                        <li key={feed.id} className="pl-8">
-                          <p>{feed.name}</p>
-                        </li>
-                      );
+                      return <FeedItem feed={feed} />;
                     })}
                   </ul>
                 </li>
@@ -83,5 +82,19 @@ export default function SideBar() {
         )}
       </div>
     </div>
+  );
+}
+
+function FeedItem({ feed }: { feed: FeedWithUnreadCount }) {
+  return (
+    <li key={feed.id} className="flex items-center gap-2 pl-3 mb-2 justify-between">
+      <div className="flex items-center gap-1.5">
+        <div className="w-4 h-4 bg-green-500 rounded-sm flex items-center justify-center text-sm text-white">
+          {feed.title.trim().charAt(0)}
+        </div>
+        <p>{feed.title}</p>
+      </div>
+      <p className="text-sm text-text-tertiary">{feed.unreadCount}</p>
+    </li>
   );
 }

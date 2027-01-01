@@ -4,13 +4,18 @@ import { HttpError, API_URL, validateResult } from "./common";
 export function mapApiFeed(apiFeed: APIFeed): Feed {
   const feed: Feed = {
     id: apiFeed.id,
-    name: apiFeed.name,
-    url: apiFeed.url,
     categoryId: apiFeed.category_id,
+
+    title: apiFeed.title,
+    custom_name: apiFeed.custom_name,
+    description: apiFeed.description,
+    link: apiFeed.link,
+    faviconUrl: apiFeed.favicon_url,
+    url: apiFeed.url,
+    isHealthy: apiFeed.is_healthy,
   };
   return feed;
 }
-
 
 export async function createFeed(
   name: string,

@@ -7,14 +7,20 @@ import type {
 } from "@/types/feedPage";
 import { APIFeedWithUnreadCount, FeedWithUnreadCount } from "@/types/feed";
 
-export function mapApiFeed(
+export function mapApiFeedWitchUnreadCount(
   apiFeed: APIFeedWithUnreadCount,
 ): FeedWithUnreadCount {
   const feed: FeedWithUnreadCount = {
     id: apiFeed.id,
-    name: apiFeed.name,
-    url: apiFeed.url,
     categoryId: apiFeed.category_id,
+
+    title: apiFeed.title,
+    custom_name: apiFeed.custom_name,
+    description: apiFeed.description,
+    link: apiFeed.link,
+    faviconUrl: apiFeed.favicon_url,
+    url: apiFeed.url,
+    isHealthy: apiFeed.is_healthy,
     unreadCount: apiFeed.unread_count,
   };
   return feed;
@@ -28,7 +34,7 @@ function mapApiCategoryWithFeeds(
     name: apiCategoryWithFeeds.name,
     color: apiCategoryWithFeeds.color,
     position: apiCategoryWithFeeds.position,
-    feeds: apiCategoryWithFeeds.feeds.map(mapApiFeed),
+    feeds: apiCategoryWithFeeds.feeds.map(mapApiFeedWitchUnreadCount),
     unreadCount: apiCategoryWithFeeds.unread_count,
   };
   return categoryWithFeeds;
@@ -37,7 +43,7 @@ function mapApiCategoryWithFeeds(
 export function mapApiFeedPage(apiFeedPage: APIFeedPageType): FeedPageType {
   const feedPage: FeedPageType = {
     categories: apiFeedPage.categories.map(mapApiCategoryWithFeeds),
-    uncategorized: apiFeedPage.uncategorized.map(mapApiFeed),
+    uncategorized: apiFeedPage.uncategorized.map(mapApiFeedWitchUnreadCount),
     allUnreadCount: apiFeedPage.all_unread_count,
     uncategorizedUnreadCount: apiFeedPage.uncategorized_unread_count,
     savedCount: apiFeedPage.saved_count,
