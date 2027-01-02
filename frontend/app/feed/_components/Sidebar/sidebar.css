@@ -1,4 +1,4 @@
-@reference "../../globals.css";
+@reference "../../../globals.css";
 
 @layer base {
   .category-head {
@@ -20,6 +20,6 @@
     @apply flex justify-between ml-8;
   }
   .sidebar-select-button {
-    @apply flex justify-between px-2.5 py-2 hover:bg-accent-subtle rounded-md duration-150 cursor-pointer;
+    @apply flex justify-between px-2.5 py-2 hover:bg-accent-subtle hover:text-accent rounded-md duration-200 cursor-pointer font-semibold text-text-secondary;
   }
 }

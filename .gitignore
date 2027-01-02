@@ -23,6 +23,9 @@ out/
 .output/
 .svelte-kit/
 
+# Frontend testing
+.vitest/
+
 # Environment
 .env
 .env.*

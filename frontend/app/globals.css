@@ -62,7 +62,7 @@
   }
 
   .header-button {
-    @apply hover:bg-bg-tertiary px-3 py-1 rounded-md text-text-secondary hover:text-text-primary duration-150;
+    @apply hover:bg-bg-tertiary hover:font-semibold px-3 py-1 rounded-md text-text-secondary hover:text-text-primary duration-150;
   }
 
   .loginInput {

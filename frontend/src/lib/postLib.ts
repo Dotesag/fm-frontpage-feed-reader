@@ -1,4 +1,5 @@
 import { APIPost, Post } from "@/types/post";
+import { API_URL, HttpError, validateResult } from "./common";
 
 export function mapApiPost(apiPost: APIPost): Post {
   const post: Post = {
@@ -23,4 +24,19 @@ export function mapApiPost(apiPost: APIPost): Post {
     loadedAt: apiPost.loaded_at,
   };
   return post;
+}
+
+export async function getFeedPosts(feedId: number): Promise<Post[]> {
+  const params = new URLSearchParams({ feed_id: String(feedId) });
+  const res = await fetch(`${API_URL}/posts/get?${params}`, {
+    method: "GET",
+    headers: { "Content-Type": "application/json" },
+    credentials: "include",
+  });
+
+  const data = await validateResult<APIPost[]>(res, "Could not load posts");
+
+  const posts = data.map(mapApiPost);
+
+  return posts;
 }

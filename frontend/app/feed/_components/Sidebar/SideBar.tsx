@@ -1,11 +1,11 @@
 import { useEffect } from "react";
-import { useFeedContext } from "../page";
+import { useFeedContext } from "../../page";
 import "./sidebar.css";
-import Image from "next/image";
-import { Feed, FeedWithUnreadCount } from "@/types/feed";
+import { FeedWithUnreadCount } from "@/types/feed";
 
 export default function SideBar() {
-  const { info, loadStatus } = useFeedContext();
+  const { info, loadStatus, showingWindow, setShowingWindow } =
+    useFeedContext();
 
   useEffect(() => {
     console.log(info);
@@ -18,11 +18,17 @@ export default function SideBar() {
           <div className="flex flex-col gap-5">
             <div className="flex flex-col">
               <div className="flex flex-col gap-3">
-                <div className="sidebar-select-button">
+                <div
+                  className={`sidebar-select-button ${showingWindow === "all" && "bg-accent-subtle text-accent"}`}
+                  onClick={() => setShowingWindow("all")}
+                >
                   <p>All items</p>
                   <p>{info.allUnreadCount}</p>
                 </div>
-                <div className="sidebar-select-button">
+                <div
+                  className={`sidebar-select-button ${showingWindow === "saved" && "bg-accent-subtle text-accent"}`}
+                  onClick={() => setShowingWindow("saved")}
+                >
                   <p>Saved</p>
                   <p>{info.savedCount}</p>
                 </div>
@@ -51,7 +57,7 @@ export default function SideBar() {
                       </div>
                       <ul>
                         {category.feeds.map((feed) => {
-                          return <FeedItem feed={feed} />;
+                          return <FeedItem feed={feed} key={feed.id} />;
                         })}
                       </ul>
                     </li>
@@ -67,7 +73,7 @@ export default function SideBar() {
                   </div>
                   <ul>
                     {info.uncategorized.map((feed) => {
-                      return <FeedItem feed={feed} />;
+                      return <FeedItem feed={feed} key={feed.id} />;
                     })}
                   </ul>
                 </li>
@@ -87,9 +93,9 @@ export default function SideBar() {
 
 function FeedItem({ feed }: { feed: FeedWithUnreadCount }) {
   return (
-    <li key={feed.id} className="flex items-center gap-2 pl-3 mb-2 justify-between">
+    <li className="flex items-center gap-2 pl-3 mb-2 justify-between">
       <div className="flex items-center gap-1.5">
-        <div className="w-4 h-4 bg-green-500 rounded-sm flex items-center justify-center text-sm text-white">
+        <div className="w-4 h-4 bg-accent rounded-sm flex items-center justify-center text-sm text-accent-subtle">
           {feed.title.trim().charAt(0)}
         </div>
         <p>{feed.title}</p>

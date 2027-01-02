@@ -10,6 +10,10 @@
   --color-text-secondary: #57606a;
   --color-text-tertiary: #8b949e;
 
+  --color-text-reverse-primary: #e6edf3;
+  --color-text-reverse-secondary: #8b949e;
+  --color-text-reverse-tertiary: #6e7681;
+
   --color-accent: #2563eb;
   --color-accent-hover: #1d4ed8;
   --color-accent-subtle: #eff6ff;
@@ -38,6 +42,10 @@
   --color-text-primary: #e6edf3;
   --color-text-secondary: #8b949e;
   --color-text-tertiary: #6e7681;
+
+  --color-text-reverse-primary: #1a1d21;
+  --color-text-reverse-secondary: #57606a;
+  --color-text-reverse-tertiary: #8b949e;
 
   --color-accent: #58a6ff;
   --color-accent-hover: #79c0ff;

@@ -1,6 +1,6 @@
 "use client";
 
-import SideBar from "./_components/SideBar";
+import SideBar from "./_components/Sidebar/SideBar";
 import {
   createContext,
   Dispatch,
@@ -15,6 +15,7 @@ import { HttpError } from "@/lib/common";
 import { useMainContext } from "../providers";
 import UnauthorizedPage from "@/components/CommonPages/UnauthorizedPage/UnauthorizedPage";
 import LoadingPage from "@/components/CommonPages/LoadingPage/LoadingPage";
+import PageWindow from "./_components/Window/Window";
 
 type Windows = "all" | "saved";
 
@@ -96,7 +97,10 @@ export default function FeedPage() {
       {loginStatus === "checking" ? (
         <LoadingPage />
       ) : loginStatus === "logged" && loadStatus !== "error" ? (
-        <SideBar />
+        <div className="flex w-full">
+          <SideBar />
+          <PageWindow />
+        </div>
       ) : loginStatus === "logged" ? (
         <div className="mt-16 flex flex-col w-full items-center text-lg gap-4">
           <p>Could not load feeds</p>
